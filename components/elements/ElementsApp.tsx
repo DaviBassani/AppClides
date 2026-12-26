@@ -1,6 +1,6 @@
 import React, { lazy, Suspense, useEffect, useRef } from 'react';
 import { BookOpen, Compass, ExternalLink } from 'lucide-react';
-import { CASEY_SOURCE, getLesson } from '../../services/elements/bookOne';
+import { HEATH_SOURCE, getLesson } from '../../services/elements/bookOne';
 import type { FoundationCollection } from '../../services/elements/foundations';
 
 const FoundationsPage = lazy(() => import('./FoundationsPage'));
@@ -17,7 +17,7 @@ const ElementsApp: React.FC<ElementsAppProps> = ({ path, navigate }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const basePath = path.split('#')[0];
   const match = basePath.match(/^\/elements\/book-i\/proposition-(\d+)\/?$/);
-  const foundationMatch = basePath.match(/^\/elements\/book-i\/(definitions|postulates|axioms)\/?$/);
+  const foundationMatch = basePath.match(/^\/elements\/book-i\/(definitions|postulates|common-notions)\/?$/);
   const lesson = match ? getLesson(Number(match[1])) : undefined;
   const isPropositionPath = Boolean(match);
 
@@ -76,10 +76,10 @@ const ElementsApp: React.FC<ElementsAppProps> = ({ path, navigate }) => {
       <footer className="border-t border-slate-200 bg-white">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-3 px-6 py-7 text-xs leading-5 text-slate-500 sm:flex-row sm:items-center sm:justify-between">
           <p>
-            Historical text: {CASEY_SOURCE.editor}, <em>{CASEY_SOURCE.title}</em> ({CASEY_SOURCE.edition}).
+            <em>{HEATH_SOURCE.title}</em>, trans. {HEATH_SOURCE.editor} ({HEATH_SOURCE.edition}).
           </p>
-          <a href={CASEY_SOURCE.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-semibold text-blue-700 hover:text-blue-900">
-            {CASEY_SOURCE.transcription} <ExternalLink size={12} />
+          <a href={HEATH_SOURCE.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-semibold text-blue-700 hover:text-blue-900">
+            {HEATH_SOURCE.transcription} <ExternalLink size={12} />
           </a>
         </div>
       </footer>

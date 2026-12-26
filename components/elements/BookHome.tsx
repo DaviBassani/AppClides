@@ -26,9 +26,9 @@ const BookHome: React.FC<BookHomeProps> = ({ navigate }) => (
       </div>
       <div className="grid grid-cols-2 gap-3 text-center sm:grid-cols-4 lg:justify-self-end">
         {[
-          ['34', 'Definitions', '/elements/book-i/definitions'],
-          ['3', 'Postulates', '/elements/book-i/postulates'],
-          ['12', 'Axioms', '/elements/book-i/axioms'],
+          ['23', 'Definitions', '/elements/book-i/definitions'],
+          ['5', 'Postulates', '/elements/book-i/postulates'],
+          ['5', 'Common Notions', '/elements/book-i/common-notions'],
           ['48', 'Propositions', '/elements/book-i#book-map-title']
         ].map(([value, label, path]) => (
           <ElementsLink

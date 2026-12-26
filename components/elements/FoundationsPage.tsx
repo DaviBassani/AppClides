@@ -12,18 +12,18 @@ interface FoundationsPageProps {
 const CONTENT = {
   definitions: {
     title: 'Definitions',
-    eyebrow: 'The vocabulary of the Elements',
-    description: 'Euclid begins by fixing the meaning of points, lines, angles, figures, and circles. Later arguments inherit this vocabulary.'
+    eyebrow: 'Historical text · Heath, 1908',
+    description: 'The 23 definitions of Book I, presented from Heath’s main translation without his introduction, notes, or commentary.'
   },
   postulates: {
     title: 'Postulates',
-    eyebrow: 'What may be constructed',
-    description: 'The constructive permissions of Book I: drawing a finite line, producing it, and describing a circle with a chosen centre and radius.'
+    eyebrow: 'Historical text · Heath, 1908',
+    description: 'The 5 postulates of Book I, presented from Heath’s main translation without his introduction, notes, or commentary.'
   },
-  axioms: {
-    title: 'Axioms',
-    eyebrow: 'What may be inferred',
-    description: 'General principles of equality, magnitude, coincidence, and incidence used to justify the demonstrations.'
+  'common-notions': {
+    title: 'Common Notions',
+    eyebrow: 'Historical text · Heath, 1908',
+    description: 'The 5 common notions of Book I, presented from Heath’s main translation without his introduction, notes, or commentary.'
   }
 } as const;
 
@@ -57,7 +57,7 @@ const FoundationsPage: React.FC<FoundationsPageProps> = ({ collection, navigate,
         <h1 className="mt-4 font-serif text-5xl tracking-tight text-slate-950">{content.title}</h1>
         <p className="mt-5 text-lg leading-8 text-slate-600">{content.description}</p>
         <p className="mt-4 text-xs font-medium uppercase tracking-wide text-slate-400">
-          {entries.length} entries · Casey’s numbering
+          {entries.length} entries · Heath’s numbering
         </p>
       </header>
 

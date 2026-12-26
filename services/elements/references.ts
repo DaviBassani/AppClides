@@ -22,11 +22,14 @@ export const romanToNumber = (value: string): number | null => {
   return total > 0 ? total : null;
 };
 
+const parseNumber = (value: string) => /^\d+$/.test(value) ? Number(value) : romanToNumber(value);
+
 export const resolveReference = (token: string): ResolvedReference | null => {
   const normalized = token.trim().replace(/\s+/g, ' ');
-  const proposition = normalized.match(/^(?:\[([ivxlcdm]+)\.\]|Proposition\s+([ivxlcdm]+))$/i);
+  const proposition = normalized.match(/^(?:\[([ivxlcdm]+)\.(\d+)\]|Proposition\s+([ivxlcdm]+))$/i);
   if (proposition) {
-    const number = romanToNumber(proposition[1] || proposition[2]);
+    if (proposition[1] && romanToNumber(proposition[1]) !== 1) return null;
+    const number = proposition[2] ? Number(proposition[2]) : romanToNumber(proposition[3]);
     const lesson = BOOK_ONE_LESSONS.find(item => item.number === number);
     return lesson ? {
       id: lesson.slug,
@@ -36,22 +39,26 @@ export const resolveReference = (token: string): ResolvedReference | null => {
     } : null;
   }
 
-  const foundation = normalized.match(/^(Post(?:ulate)?|Def(?:inition)?|Axiom)\.?\s+([ivxlcdm]+)\.?$/i);
+  const foundation = normalized.match(/^(?:(i)\.)?(Post(?:ulate)?|Def(?:inition)?|C\.N\.|Common\s+Notion)\.?\s*([ivxlcdm]+|\d+)\.?$/i);
   if (!foundation) return null;
-  const kind: FoundationKind = foundation[1].toLowerCase().startsWith('post')
+  if (foundation[1] && romanToNumber(foundation[1]) !== 1) return null;
+
+  const rawKind = foundation[2].toLowerCase();
+  const kind: FoundationKind = rawKind.startsWith('post')
     ? 'postulate'
-    : foundation[1].toLowerCase().startsWith('def') ? 'definition' : 'axiom';
-  const number = romanToNumber(foundation[2]);
+    : rawKind.startsWith('def') ? 'definition' : 'common-notion';
+  const number = parseNumber(foundation[3]);
   const entry = BOOK_ONE_FOUNDATIONS.find(item => item.kind === kind && item.number === number);
+  const collection = kind === 'common-notion' ? 'common-notions' : `${kind}s`;
   return entry ? {
     id: entry.id,
-    title: `${kind[0].toUpperCase()}${kind.slice(1)} ${entry.numeral.toUpperCase()}`,
+    title: `${kind === 'common-notion' ? 'Common notion' : kind[0].toUpperCase() + kind.slice(1)} ${entry.number}`,
     preview: entry.text,
-    path: `/elements/book-i/${kind}s#${entry.id}`
+    path: `/elements/book-i/${collection}#${entry.id}`
   } : null;
 };
 
-const REFERENCE_PATTERN = /(\[(?:i|ii|iii)\.\]|Proposition\s+(?:i|ii|iii)\b|(?:Post(?:ulate)?|Def(?:inition)?|Axiom)\.?\s+[ivxlcdm]+\.?)/gi;
+const REFERENCE_PATTERN = /(\[(?:i|ii|iii)\.\d+\]|(?:i\.)?(?:Post(?:ulate)?|Def(?:inition)?|C\.N\.)\.?\s*(?:[ivxlcdm]+|\d+)|Common\s+Notion\s+\d+|Proposition\s+(?:i|ii|iii)\b)/gi;
 
 export const splitTextReferences = (text: string) => {
   const parts: Array<{ text: string; reference: ResolvedReference | null }> = [];

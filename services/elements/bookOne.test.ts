@@ -21,13 +21,13 @@ describe('Book I pilot lessons', () => {
     }
   });
 
-  it('constructs AF equal to BC in Proposition II', () => {
+  it('constructs AL equal to BC in Proposition II', () => {
     const lesson = BOOK_ONE_LESSONS[1];
     const a = lesson.finalBoard.points['i2-a'];
     const b = lesson.finalBoard.points['i2-b'];
     const c = lesson.finalBoard.points['i2-c'];
-    const f = lesson.finalBoard.points['i2-f'];
-    expect(distanceBetween(a, f)).toBeCloseTo(distanceBetween(b, c), 8);
+    const l = lesson.finalBoard.points['i2-l'];
+    expect(distanceBetween(a, l)).toBeCloseTo(distanceBetween(b, c), 8);
   });
 
   it('constructs AE equal to the lesser line in Proposition III', () => {

@@ -25,7 +25,7 @@ describe('Elements lesson progress', () => {
   });
 
   it('drops malformed sessions instead of breaking lesson startup', () => {
-    values.set('euclides_elements_book1_v1', JSON.stringify({
+    values.set('euclides_elements_book1_heath_v1', JSON.stringify({
       'proposition-1': { board: { points: null }, step: -4, completed: true }
     }));
     expect(loadLessonProgress('proposition-1', 5)).toBeNull();

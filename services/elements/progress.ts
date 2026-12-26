@@ -1,7 +1,7 @@
 import { parseBoardState } from '../collabProtocol';
 import type { BoardState } from '../../types';
 
-const STORAGE_KEY = 'euclides_elements_book1_v1';
+const STORAGE_KEY = 'euclides_elements_book1_heath_v1';
 
 export interface LessonProgress {
   board: BoardState;

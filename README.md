@@ -48,7 +48,7 @@ Unlike purely mathematical software like GeoGebra, Euclides Web incorporates an 
 | **⚡ Performance** | Built with React 19 and optimized rendering, ensuring 60 FPS even with complex constructions. |
 | **💾 Persistence** | Your theorems and sketches are automatically saved in the browser. |
 | **👥 Multiplayer (Beta)** | Share one workspace by link, edit together, and see collaborator cursors in real time. |
-| **📖 Interactive Elements (Pilot)** | Explore Casey's 34 definitions, 3 postulates, and 12 axioms; build Propositions I–III; and follow citations with hover previews and deep links. |
+| **📖 Interactive Elements (Pilot)** | Read Heath's 23 definitions, 5 postulates, and 5 common notions; build Propositions I–III; and follow citations with hover previews and deep links. |
 
 ---
 
@@ -66,7 +66,7 @@ Unlike purely mathematical software like GeoGebra, Euclides Web incorporates an 
 3. **Construct:** Activate the canvas to follow the validated steps, or explore the completed figure.
 4. **Continue:** Lesson progress stays in the browser; any lesson board can be opened as a normal Studio workspace.
 
-The pilot text comes from John Casey's public-domain English edition. See `services/elements/README.md` for content provenance and current coverage.
+The pilot uses the main translated text from Thomas L. Heath's public-domain 1908 edition, without his introduction, notes, or commentary. Modern guided instructions are explicitly separated from the historical text. See `services/elements/README.md` for provenance and coverage.
 
 ---
 

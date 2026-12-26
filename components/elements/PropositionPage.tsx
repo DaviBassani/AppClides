@@ -59,7 +59,10 @@ const PropositionPage: React.FC<PropositionPageProps> = ({ lesson, navigate }) =
             </blockquote>
           </header>
 
-          <section className="mt-10 grid gap-10 lg:grid-cols-2" aria-label="Reading">
+          <section className="mt-10 grid gap-10 lg:grid-cols-2" aria-label="Historical text">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 lg:col-span-2">
+              Historical text · Heath, 1908 · Main translation only
+            </p>
             <div>
               <h2 className="flex items-center gap-2 font-serif text-2xl text-slate-950"><Compass size={20} className="text-blue-700" /> Solution</h2>
               <div className="mt-5 space-y-5 font-serif text-lg leading-8 text-slate-700">
@@ -71,14 +74,14 @@ const PropositionPage: React.FC<PropositionPageProps> = ({ lesson, navigate }) =
               <div className="mt-5 space-y-5 font-serif text-lg leading-8 text-slate-700">
                 {lesson.demonstration.map(paragraph => <p key={paragraph}><LinkedEuclidText text={paragraph} navigate={navigate} /></p>)}
               </div>
-              <p className="mt-6 border-t border-slate-200 pt-4 font-serif text-sm uppercase tracking-[0.18em] text-slate-500">Quod erat faciendum</p>
+              <p className="mt-6 border-t border-slate-200 pt-4 font-serif text-sm uppercase tracking-[0.18em] text-slate-500">Q.E.F.</p>
             </div>
           </section>
 
           <section className="mt-12 border-t border-slate-200 pt-8" aria-labelledby="construction-title">
             <div className="mb-5 flex items-end justify-between gap-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-700">From reading to construction</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-700">Modern interactive guide</p>
                 <h2 id="construction-title" className="mt-2 font-serif text-3xl text-slate-950">
                   Now build it with Euclid
                 </h2>
