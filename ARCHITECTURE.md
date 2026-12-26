@@ -119,9 +119,11 @@ Each shared workspace owns an opaque room ID. `useWorkspaces` emits explicit loc
 *   **Linked references** are resolved from historical text and guided instructions by `services/elements/references.ts`. `EuclidText` provides mouse-hover and keyboard-focus previews, proposition links, and deep links that scroll to and highlight the canonical entry.
 *   **Guided mode** loads `LessonCanvas` on user intent, validates each geometric action, and reuses earlier propositions as learned constructions.
 *   **Explore mode** allows free manipulation and opens the same lazy Gemini Chat used by the Studio.
-*   **Lesson persistence** uses a dedicated, validated localStorage store and does not mix lesson sessions with personal Studio workspaces.
-*   **Studio transfer** explicitly creates a normal workspace from the current lesson board.
-*   **Routing** uses the History API and a Vercel `/elements/:path*` rewrite. This pilot is still a Vite SPA; a larger edition can adopt static page generation without changing the lesson model.
+*   **Lesson persistence** uses a dedicated, validated localStorage store and does not mix lesson sessions with personal Studio workspaces. Reading remains available when storage is denied.
+*   **Studio transfer** explicitly creates a normal workspace only after persistence succeeds, and refuses transfers at the 50-workspace boundary rather than risking existing boards.
+*   **Mobile input** keeps touch construction, automatically centers the current toolbar tool, allows horizontal touch scrolling, and leaves browser zoom available through the viewport declaration.
+*   **Error recovery** uses error boundaries around lazy routes, canvas, and chat so rejected imports preserve the reading interface and offer a reload action.
+*   **Routing** uses the History API and a Vercel `/elements/:path*` rewrite. URL fragments are decoded defensively; malformed hashes never prevent reading. This pilot is still a Vite SPA; a larger edition can adopt static page generation without changing the lesson model.
 
 ---
 
@@ -135,20 +137,20 @@ The Elements build uses route-level and feature-level lazy loading. The sizes be
 
 | Asset | Size | Loading behavior |
 | :--- | ---: | :--- |
-| `index` JS | 5.49 KB (2.56 KB) | Eager route bootstrap |
+| `index` JS | 6.38 KB (2.93 KB) | Eager route bootstrap |
 | `react-vendor` JS | 193.84 KB (60.55 KB) | Eager React runtime |
-| `index` CSS | 48.92 KB (9.36 KB) | Eager application styles |
-| `ElementsApp` JS | 34.04 KB (10.89 KB) | Lazy Elements route and linked references |
-| `FoundationsPage` JS | 2.88 KB (1.26 KB) | Lazy definition/postulate/common-notion pages |
+| `index` CSS | 49.71 KB (9.48 KB) | Eager application styles |
+| `ElementsApp` JS | 34.65 KB (11.13 KB) | Lazy Elements route and linked references |
+| `FoundationsPage` JS | 2.82 KB (1.22 KB) | Lazy definition/postulate/common-notion pages |
 | `icons` JS | 20.78 KB (4.58 KB) | Shared icons, loaded on demand |
-| `storage` JS | 16.41 KB (5.61 KB) | Shared validated persistence, loaded on demand |
-| `LessonCanvas` JS | 10.32 KB (3.52 KB) | Loaded after starting a lesson |
-| `Canvas` JS | 24.33 KB (9.11 KB) | Loaded with the interactive lesson |
-| `App` JS | 96.33 KB (29.67 KB) | Lazy Studio route, including realtime transport |
-| `Chat` JS | 406.36 KB (122.44 KB) | Loaded on first chat open |
-| `Chat` CSS | 29.19 KB (8.03 KB) | Loaded with KaTeX and the chat |
+| `storage` JS | 16.44 KB (5.62 KB) | Shared validated persistence, loaded on demand |
+| `LessonCanvas` JS | 10.35 KB (3.52 KB) | Loaded after starting a lesson |
+| `Canvas` JS | 24.65 KB (9.25 KB) | Loaded with the interactive lesson |
+| `App` JS | 96.41 KB (29.68 KB) | Lazy Studio route, including realtime transport |
+| `Chat` JS | 403.18 KB (122.67 KB) | Loaded on first chat open |
+| `Chat` CSS | 30.25 KB (8.09 KB) | Loaded with KaTeX and the chat |
 
-The eager JavaScript bootstrap totals **199.30 KB minified / 63.10 KB gzip**. Reading an Elements proposition does not eagerly load the interactive Canvas, Gemini/Markdown/KaTeX pipeline, or the Studio's realtime code.
+The eager JavaScript bootstrap totals **200.22 KB minified / 63.48 KB gzip**. Reading an Elements proposition does not eagerly load the interactive Canvas, Gemini/Markdown/KaTeX pipeline, or the Studio's realtime code.
 
 *   **Route boundaries:** `Root.tsx` lazy-loads Studio and Elements independently. `PropositionPage` lazy-loads the interactive lesson, and Chat remains a nested lazy boundary.
 *   **Static first:** the reading view renders a static SVG with the completed figure and replaces it only after explicit user intent, preserving the panel dimensions.

@@ -1,5 +1,6 @@
 import React, { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { Analytics } from '@vercel/analytics/react';
+import AppErrorBoundary from './components/AppErrorBoundary';
 
 const StudioApp = lazy(() => import('./App'));
 const ElementsApp = lazy(() => import('./components/elements/ElementsApp'));
@@ -30,13 +31,15 @@ const Root: React.FC = () => {
 
   return (
     <>
-      <Suspense fallback={
-        <div className="flex h-[100dvh] items-center justify-center bg-slate-50 text-sm font-medium text-slate-500" role="status">
-          Opening Euclides…
-        </div>
-      }>
-        {isElements ? <ElementsApp path={path} navigate={navigate} /> : <StudioApp onOpenElements={() => navigate('/elements/book-i')} />}
-      </Suspense>
+      <AppErrorBoundary>
+        <Suspense fallback={
+          <div className="flex h-[100dvh] items-center justify-center bg-slate-50 text-sm font-medium text-slate-500" role="status">
+            Opening Euclides…
+          </div>
+        }>
+          {isElements ? <ElementsApp path={path} navigate={navigate} /> : <StudioApp onOpenElements={() => navigate('/elements/book-i')} />}
+        </Suspense>
+      </AppErrorBoundary>
       <Analytics />
     </>
   );

@@ -31,6 +31,14 @@ describe('Elements lesson progress', () => {
     expect(loadLessonProgress('proposition-1', 5)).toBeNull();
   });
 
+  it('continues without progress when storage access is denied', () => {
+    vi.stubGlobal('localStorage', {
+      getItem: () => { throw new DOMException('Denied', 'SecurityError'); }
+    });
+    expect(() => loadLessonProgress('proposition-1', 5)).not.toThrow();
+    expect(loadLessonProgress('proposition-1', 5)).toBeNull();
+  });
+
   it('clamps a step if the lesson definition becomes shorter', () => {
     const lesson = BOOK_ONE_LESSONS[0];
     saveLessonProgress(lesson.slug, { board: lesson.initialBoard, step: 20, completed: false });

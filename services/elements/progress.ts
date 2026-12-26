@@ -30,7 +30,6 @@ const readStore = (): ProgressStore => {
 };
 
 export const loadLessonProgress = (lessonId: string, stepCount: number): LessonProgress | null => {
-  if (typeof localStorage === 'undefined') return null;
   const progress = readStore()[lessonId];
   if (!progress) return null;
   return { ...progress, step: Math.min(progress.step, stepCount - 1) };

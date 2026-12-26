@@ -2,6 +2,7 @@ import React, { lazy, Suspense, useEffect, useRef } from 'react';
 import { BookOpen, Compass, ExternalLink } from 'lucide-react';
 import { HEATH_SOURCE, getLesson } from '../../services/elements/bookOne';
 import type { FoundationCollection } from '../../services/elements/foundations';
+import { decodePathAnchor } from '../../utils/url';
 
 const FoundationsPage = lazy(() => import('./FoundationsPage'));
 import ElementsLink from './ElementsLink';
@@ -22,7 +23,7 @@ const ElementsApp: React.FC<ElementsAppProps> = ({ path, navigate }) => {
   const isPropositionPath = Boolean(match);
 
   useEffect(() => {
-    const anchor = path.includes('#') ? decodeURIComponent(path.split('#')[1]) : null;
+    const anchor = decodePathAnchor(path);
     if (anchor) {
       requestAnimationFrame(() => document.getElementById(anchor)?.scrollIntoView({ block: 'center' }));
     } else {
@@ -44,10 +45,10 @@ const ElementsApp: React.FC<ElementsAppProps> = ({ path, navigate }) => {
             </span>
           </ElementsLink>
           <nav className="flex items-center gap-1 sm:gap-3" aria-label="Product sections">
-            <ElementsLink to="/elements/book-i" navigate={navigate} className="hidden min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-slate-600 hover:bg-slate-100 sm:inline-flex">
+            <ElementsLink to="/elements/book-i" navigate={navigate} className="hidden min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-slate-600 hover:bg-slate-100 sm:inline-flex">
               <BookOpen size={16} /> Book I
             </ElementsLink>
-            <ElementsLink to="/" navigate={navigate} className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-blue-700 hover:bg-blue-50">
+            <ElementsLink to="/" navigate={navigate} className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-blue-700 hover:bg-blue-50">
               Studio <ExternalLink size={14} />
             </ElementsLink>
           </nav>

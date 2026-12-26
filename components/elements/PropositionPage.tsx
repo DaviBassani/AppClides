@@ -1,13 +1,13 @@
 import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Compass, Play } from 'lucide-react';
 import type { ElementLesson } from '../../services/elements/types';
-import type { BoardState, Workspace } from '../../types';
-import { generateId } from '../../utils/geometry';
-import { storage } from '../../utils/storage';
+import type { BoardState } from '../../types';
+import { transferLessonToStudio } from '../../services/elements/studioTransfer';
 import { getLesson } from '../../services/elements/bookOne';
 import ElementsLink from './ElementsLink';
 import StaticBoard from './StaticBoard';
 import LinkedEuclidText from './EuclidText';
+import AppErrorBoundary from '../AppErrorBoundary';
 
 const LessonCanvas = lazy(() => import('./LessonCanvas'));
 
@@ -18,6 +18,7 @@ interface PropositionPageProps {
 
 const PropositionPage: React.FC<PropositionPageProps> = ({ lesson, navigate }) => {
   const [interactiveMode, setInteractiveMode] = useState<'guided' | 'solution' | null>(null);
+  const [studioTransferError, setStudioTransferError] = useState<string | null>(null);
   const nextLesson = getLesson(lesson.number + 1);
   const previousLesson = getLesson(lesson.number - 1);
 
@@ -26,14 +27,14 @@ const PropositionPage: React.FC<PropositionPageProps> = ({ lesson, navigate }) =
   }, [lesson]);
 
   const openInStudio = (board: BoardState) => {
-    const workspace: Workspace = {
-      id: generateId(),
-      name: `Elements · Book I · Proposition ${lesson.number}`,
-      createdAt: Date.now(),
-      ...board
-    };
-    const saved = storage.load();
-    storage.save([...(saved?.workspaces || []), workspace], workspace.id);
+    setStudioTransferError(null);
+    const result = transferLessonToStudio(board, lesson.number);
+    if (!result.ok) {
+      setStudioTransferError(result.reason === 'limit'
+        ? 'Studio already has 50 workspaces. Close or export one before opening another lesson there.'
+        : 'This browser could not save the board for Studio. Your lesson remains open.');
+      return;
+    }
     navigate('/');
   };
 
@@ -107,22 +108,30 @@ const PropositionPage: React.FC<PropositionPageProps> = ({ lesson, navigate }) =
                 </div>
               </div>
             ) : (
-              <Suspense fallback={
-                <div className="flex h-[520px] items-center justify-center rounded-3xl border border-slate-200 bg-white text-sm text-slate-500" role="status">
-                  Preparing the construction canvas…
-                </div>
-              }>
-                <LessonCanvas
-                  key={interactiveMode}
-                  lesson={lesson}
-                  initialMode={interactiveMode}
-                  onClose={() => setInteractiveMode(null)}
-                  onOpenStudio={openInStudio}
-                  navigate={navigate}
-                />
-              </Suspense>
+              <AppErrorBoundary>
+                <Suspense fallback={
+                  <div className="flex h-[520px] items-center justify-center rounded-3xl border border-slate-200 bg-white text-sm text-slate-500" role="status">
+                    Preparing the construction canvas…
+                  </div>
+                }>
+                  <LessonCanvas
+                    key={interactiveMode}
+                    lesson={lesson}
+                    initialMode={interactiveMode}
+                    onClose={() => setInteractiveMode(null)}
+                    onOpenStudio={openInStudio}
+                    navigate={navigate}
+                  />
+                </Suspense>
+              </AppErrorBoundary>
             )}
           </section>
+
+          {studioTransferError && (
+            <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-900" role="alert">
+              {studioTransferError}
+            </p>
+          )}
 
           <nav className="mt-14 flex items-center justify-between border-t border-slate-200 pt-6" aria-label="Adjacent propositions">
             {previousLesson ? (

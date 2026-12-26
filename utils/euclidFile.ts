@@ -79,6 +79,15 @@ export const parseEuclidFileText = (text: string): { name: string; createdAt: nu
 export const EUCLID_FILE_SIZE_LIMIT = 5_000_000;
 const MAX_FILE_SIZE_BYTES = EUCLID_FILE_SIZE_LIMIT;
 
+export const readEuclidFile = async (file: File) => {
+  if (file.size > EUCLID_FILE_SIZE_LIMIT) return null;
+  try {
+    return parseEuclidFileText(await file.text());
+  } catch {
+    return null;
+  }
+};
+
 export const buildEuclidFileName = (workspaceName: string): string => {
   const safeStem = workspaceName
     .trim()

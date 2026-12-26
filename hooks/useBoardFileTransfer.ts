@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Workspace } from '../types';
 import { Language, t } from '../utils/i18n';
 import { downloadBlob, downloadEuclidFile, renderBoardToPng } from '../utils/boardExport';
-import { parseEuclidFileText } from '../utils/euclidFile';
+import { readEuclidFile } from '../utils/euclidFile';
 
 interface UseBoardFileTransferProps {
   activeWorkspace: Workspace;
@@ -52,7 +52,7 @@ export const useBoardFileTransfer = ({
     event.target.value = '';
     if (!file) return;
 
-    const parsed = parseEuclidFileText(await file.text());
+    const parsed = await readEuclidFile(file);
     if (!parsed) {
       setFeedback(t[lang].menu.importInvalid);
       return;

@@ -48,6 +48,17 @@ const Toolbar: React.FC<ToolbarProps> = ({
     return () => window.removeEventListener('resize', checkScroll);
   }, []);
 
+  useEffect(() => {
+    const container = scrollRef.current;
+    const selected = container?.querySelector<HTMLElement>(`[data-tool="${selectedTool}"]`);
+    if (!container || !selected) return;
+    const containerRect = container.getBoundingClientRect();
+    const selectedRect = selected.getBoundingClientRect();
+    const left = container.scrollLeft + selectedRect.left - containerRect.left -
+      (container.clientWidth - selectedRect.width) / 2;
+    container.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+  }, [selectedTool]);
+
   // Mouse Drag Logic
   const handleMouseDown = (e: React.MouseEvent) => {
     if (!scrollRef.current) return;
@@ -97,7 +108,7 @@ const Toolbar: React.FC<ToolbarProps> = ({
           onMouseUp={handleMouseUp}
           onMouseMove={handleMouseMove}
           onScroll={checkScroll}
-          className="flex gap-1 p-1.5 overflow-x-auto mx-auto w-fit max-w-full cursor-grab active:cursor-grabbing select-none
+          className="flex gap-1 p-1.5 overflow-x-auto mx-auto w-fit max-w-full cursor-grab active:cursor-grabbing select-none touch-pan-x
                      [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none']"
         >
           {/* Undo / Redo Group */}
@@ -131,6 +142,7 @@ const Toolbar: React.FC<ToolbarProps> = ({
               return (
                 <button
                   key={tool.id}
+                  data-tool={tool.id}
                   onClick={() => onSelectTool(tool.id)}
                   className={clsx(
                     "p-3 rounded-xl flex flex-col items-center justify-center transition-all duration-200 group relative active:scale-95",

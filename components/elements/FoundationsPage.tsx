@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { BookMarked, Link2 } from 'lucide-react';
 import { FOUNDATION_COLLECTIONS, type FoundationCollection } from '../../services/elements/foundations';
+import { decodePathAnchor } from '../../utils/url';
 import ElementsLink from './ElementsLink';
 
 interface FoundationsPageProps {
@@ -27,15 +28,15 @@ const CONTENT = {
 const FoundationsPage: React.FC<FoundationsPageProps> = ({ collection, navigate, path }) => {
   const content = CONTENT[collection];
   const entries = FOUNDATION_COLLECTIONS[collection];
-  const activeAnchor = path.includes('#') ? decodeURIComponent(path.split('#')[1]) : null;
+  const activeAnchor = decodePathAnchor(path);
 
   useEffect(() => {
     document.title = `Euclid Book I — ${content.title}`;
   }, [content.title]);
 
   useEffect(() => {
-    if (!path.includes('#')) return;
-    const id = decodeURIComponent(path.split('#')[1]);
+    const id = decodePathAnchor(path);
+    if (!id) return;
     requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: 'center' }));
   }, [path]);
 
@@ -91,7 +92,7 @@ const FoundationsPage: React.FC<FoundationsPageProps> = ({ collection, navigate,
                 to={`/elements/book-i/${collection}#${entry.id}`}
                 navigate={navigate}
                 aria-label={`Link to ${content.title.slice(0, -1)} ${entry.numeral}`}
-                className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-blue-700"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-blue-700"
               >
                 <Link2 size={14} />
               </ElementsLink>

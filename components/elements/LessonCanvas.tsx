@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import clsx from 'clsx';
 import Canvas from '../Canvas';
+import AppErrorBoundary from '../AppErrorBoundary';
 import LinkedEuclidText from './EuclidText';
 import Toolbar from '../Toolbar';
 import { ToolType } from '../../types';
@@ -182,10 +183,10 @@ const LessonCanvas: React.FC<LessonCanvasProps> = ({ lesson, initialMode, onClos
           </button>
         </div>
         <div className="flex flex-wrap items-center gap-1">
-          <button onClick={resetLesson} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-slate-600 hover:bg-slate-100" title="Restart construction">
+          <button onClick={resetLesson} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-slate-600 hover:bg-slate-100" title="Restart construction">
             <RotateCcw size={15} /> Restart
           </button>
-          <button onClick={showSolution} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-slate-600 hover:bg-slate-100" title="Explore the canonical completed construction">
+          <button onClick={showSolution} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-slate-600 hover:bg-slate-100" title="Explore the canonical completed construction">
             <Sparkles size={15} /> Solution
           </button>
           <button
@@ -193,12 +194,12 @@ const LessonCanvas: React.FC<LessonCanvasProps> = ({ lesson, initialMode, onClos
               saveLessonProgress(lesson.slug, { board, step: stepIndex, completed });
               onOpenStudio(board);
             }}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
             title="Open this board in Euclides Studio"
           >
             <ExternalLink size={15} /> Studio
           </button>
-          <button onClick={close} className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100" aria-label="Close interactive canvas">
+          <button onClick={close} className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100" aria-label="Close interactive canvas">
             <X size={18} />
           </button>
         </div>
@@ -319,7 +320,7 @@ const LessonCanvas: React.FC<LessonCanvasProps> = ({ lesson, initialMode, onClos
                 title={control.label}
                 aria-label={control.label}
                 className={clsx(
-                  'flex h-10 w-10 items-center justify-center rounded-lg transition',
+                  'flex h-11 w-11 items-center justify-center rounded-lg transition',
                   control.active ? 'bg-blue-50 text-blue-700' : 'text-slate-500 hover:bg-slate-100'
                 )}
               >
@@ -331,15 +332,17 @@ const LessonCanvas: React.FC<LessonCanvasProps> = ({ lesson, initialMode, onClos
       </div>
 
       {isChatOpen && (
-        <Suspense fallback={<div className="fixed bottom-6 right-6 z-30 h-24 w-80 rounded-2xl bg-white shadow-2xl" role="status" />}>
-          <Chat
-            activeWorkspace={workspace}
-            updateBoard={updateBoard}
-            isOpen={isChatOpen}
-            onClose={() => setIsChatOpen(false)}
-            lang="en"
-          />
-        </Suspense>
+        <AppErrorBoundary>
+          <Suspense fallback={<div className="fixed bottom-6 right-6 z-30 h-24 w-80 rounded-2xl bg-white shadow-2xl" role="status" />}>
+            <Chat
+              activeWorkspace={workspace}
+              updateBoard={updateBoard}
+              isOpen={isChatOpen}
+              onClose={() => setIsChatOpen(false)}
+              lang="en"
+            />
+          </Suspense>
+        </AppErrorBoundary>
       )}
     </section>
   );
