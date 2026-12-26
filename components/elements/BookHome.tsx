@@ -50,9 +50,6 @@ const BookHome: React.FC<BookHomeProps> = ({ navigate }) => (
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700">Interactive edition · Pilot</p>
           <h2 id="pilot-title" className="mt-2 font-serif text-3xl text-slate-950">The first three constructions</h2>
         </div>
-        <p className="max-w-md text-sm leading-6 text-slate-500">
-          Each proposition opens with a lightweight diagram. The interactive canvas loads only when you choose to build.
-        </p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -132,7 +129,6 @@ const BookHome: React.FC<BookHomeProps> = ({ navigate }) => (
           return content;
         })}
       </div>
-      <p className="mt-4 text-xs text-slate-400">Propositions IV–XLVIII are shown for reading structure; their interactive lessons are not yet available.</p>
     </section>
   </main>
 );

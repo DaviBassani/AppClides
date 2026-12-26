@@ -12,18 +12,15 @@ interface FoundationsPageProps {
 const CONTENT = {
   definitions: {
     title: 'Definitions',
-    eyebrow: 'Historical text · Heath, 1908',
-    description: 'The 23 definitions of Book I, presented from Heath’s main translation without his introduction, notes, or commentary.'
+    eyebrow: 'Heath · 1908',
   },
   postulates: {
     title: 'Postulates',
-    eyebrow: 'Historical text · Heath, 1908',
-    description: 'The 5 postulates of Book I, presented from Heath’s main translation without his introduction, notes, or commentary.'
+    eyebrow: 'Heath · 1908',
   },
   'common-notions': {
     title: 'Common Notions',
-    eyebrow: 'Historical text · Heath, 1908',
-    description: 'The 5 common notions of Book I, presented from Heath’s main translation without his introduction, notes, or commentary.'
+    eyebrow: 'Heath · 1908',
   }
 } as const;
 
@@ -55,10 +52,6 @@ const FoundationsPage: React.FC<FoundationsPageProps> = ({ collection, navigate,
           <BookMarked size={16} /> {content.eyebrow}
         </p>
         <h1 className="mt-4 font-serif text-5xl tracking-tight text-slate-950">{content.title}</h1>
-        <p className="mt-5 text-lg leading-8 text-slate-600">{content.description}</p>
-        <p className="mt-4 text-xs font-medium uppercase tracking-wide text-slate-400">
-          {entries.length} entries · Heath’s numbering
-        </p>
       </header>
 
       <nav className="my-8 flex flex-wrap gap-2" aria-label="Book I foundations">

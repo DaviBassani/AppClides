@@ -21,7 +21,7 @@ OCR whitespace is normalized for web presentation. The conventional classical cl
 
 ## Interactive guide
 
-Instructions, canonical coordinates, validators, previews, and learned-construction actions are product functionality, not historical text. The reading interface labels “Historical text · Heath, 1908”, while the construction workshop is labeled “Modern interactive guide”.
+Instructions, canonical coordinates, validators, previews, and learned-construction actions are product functionality, not historical text. The reading precedes the construction workshop, and the two layers are separated visually rather than through explanatory labels.
 
 - `initialBoard` contains only the given elements.
 - `finalBoard` is the canonical construction used by the static SVG and Explore mode.

@@ -60,9 +60,6 @@ const PropositionPage: React.FC<PropositionPageProps> = ({ lesson, navigate }) =
           </header>
 
           <section className="mt-10 grid gap-10 lg:grid-cols-2" aria-label="Historical text">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 lg:col-span-2">
-              Historical text · Heath, 1908 · Main translation only
-            </p>
             <div>
               <h2 className="flex items-center gap-2 font-serif text-2xl text-slate-950"><Compass size={20} className="text-blue-700" /> Solution</h2>
               <div className="mt-5 space-y-5 font-serif text-lg leading-8 text-slate-700">
@@ -81,12 +78,10 @@ const PropositionPage: React.FC<PropositionPageProps> = ({ lesson, navigate }) =
           <section className="mt-12 border-t border-slate-200 pt-8" aria-labelledby="construction-title">
             <div className="mb-5 flex items-end justify-between gap-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-700">Modern interactive guide</p>
                 <h2 id="construction-title" className="mt-2 font-serif text-3xl text-slate-950">
                   Now build it with Euclid
                 </h2>
               </div>
-              {!interactiveMode && <span className="hidden text-xs text-slate-400 sm:block">Static until activated</span>}
             </div>
 
             {!interactiveMode ? (
@@ -94,10 +89,7 @@ const PropositionPage: React.FC<PropositionPageProps> = ({ lesson, navigate }) =
                 <div className="aspect-[16/10] max-h-[560px] min-h-[280px]">
                   <StaticBoard board={lesson.finalBoard} label={`Euclid Book I Proposition ${lesson.number} completed diagram`} />
                 </div>
-                <div className="flex flex-col gap-3 border-t border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-                  <p className="max-w-md text-sm leading-6 text-slate-500">
-                    Having followed the text, reproduce the construction step by step or explore its completed figure.
-                  </p>
+                <div className="flex border-t border-slate-100 p-4 sm:items-center sm:justify-end sm:p-5">
                   <div className="flex flex-wrap gap-2">
                     <button
                       onClick={() => setInteractiveMode('guided')}
@@ -167,12 +159,6 @@ const PropositionPage: React.FC<PropositionPageProps> = ({ lesson, navigate }) =
                 </li>
               ))}
             </ol>
-          </div>
-          <div className="mt-4 rounded-2xl bg-blue-50 p-5 text-sm leading-6 text-blue-950">
-            <strong className="font-semibold">A construction becomes a tool.</strong>
-            <p className="mt-2 text-blue-800">
-              Later propositions reuse earlier ones. In this edition, learned constructions can be applied without repeating every auxiliary step.
-            </p>
           </div>
         </aside>
       </div>

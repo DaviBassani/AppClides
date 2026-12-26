@@ -31,7 +31,7 @@ const ElementsApp: React.FC<ElementsAppProps> = ({ path, navigate }) => {
   }, [path]);
 
   return (
-    <div ref={scrollRef} className="h-[100dvh] overflow-y-auto overscroll-y-contain bg-[#f8fafc] text-slate-900 [touch-action:pan-y]">
+    <div ref={scrollRef} className="h-[100dvh] overflow-x-hidden overflow-y-auto overscroll-y-contain bg-[#f8fafc] text-slate-900 [touch-action:pan-y]">
       <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-xl">
         <div className="mx-auto flex h-16 w-full max-w-[1500px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">
           <ElementsLink to="/elements/book-i" navigate={navigate} className="flex min-w-0 items-center gap-3 rounded-lg">

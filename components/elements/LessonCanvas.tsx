@@ -246,7 +246,6 @@ const LessonCanvas: React.FC<LessonCanvasProps> = ({ lesson, initialMode, onClos
                   {stepIndex === lesson.steps.length - 1 ? 'Finish' : 'Next'} <ArrowRight size={16} />
                 </button>
               </div>
-              {!stepComplete && <p className="mt-3 text-xs leading-5 text-slate-400">Complete the geometric action to enable the next step.</p>}
             </>
           ) : (
             <div>
@@ -255,7 +254,7 @@ const LessonCanvas: React.FC<LessonCanvasProps> = ({ lesson, initialMode, onClos
                 {completed ? 'Construction complete' : 'Explore the figure'}
               </h3>
               <p className="mt-3 text-sm leading-6 text-slate-600">
-                Move points, inspect the construction, or ask Euclid about the board. Your changes remain attached to this lesson.
+                Move points, inspect the construction, or ask Euclid.
               </p>
               {completed && <p className="mt-5 border-t border-slate-200 pt-4 font-serif text-sm uppercase tracking-[0.18em] text-slate-500">Q.E.F.</p>}
               <button

@@ -112,7 +112,7 @@ Each shared workspace owns an opaque room ID. `useWorkspaces` emits explicit loc
 
 ### 4.6. Elements Reading and Guided Lessons
 
-`Root.tsx` separates the standalone Studio from the `/elements` reading experience. Both routes are lazy. The Elements pilot uses data-driven lessons from `services/elements/bookOne.ts` and the main translated text of Thomas L. Heath's public-domain 1908 edition; content provenance is documented in `services/elements/README.md`. Heath's introduction, notes, and commentary are excluded, and modern guided instructions are labeled separately.
+`Root.tsx` separates the standalone Studio from the `/elements` reading experience. Both routes are lazy. The Elements pilot uses data-driven lessons from `services/elements/bookOne.ts` and the main translated text of Thomas L. Heath's public-domain 1908 edition; content provenance is documented in `services/elements/README.md`. Heath's introduction, notes, and commentary are excluded, and modern guided instructions appear only in the separate construction workshop.
 
 *   **Book pages** present the statement, solution, and demonstration before the construction workshop. Static SVG diagrams do not load the interactive editor.
 *   **Foundations** include Heath's complete Book I sets of 23 definitions, 5 postulates, and 5 common notions in `services/elements/foundations.ts`, preserving that edition's numbering and excluding editorial commentary.
@@ -137,12 +137,12 @@ The Elements build uses route-level and feature-level lazy loading. The sizes be
 | :--- | ---: | :--- |
 | `index` JS | 5.49 KB (2.56 KB) | Eager route bootstrap |
 | `react-vendor` JS | 193.84 KB (60.55 KB) | Eager React runtime |
-| `index` CSS | 49.08 KB (9.41 KB) | Eager application styles |
-| `ElementsApp` JS | 35.38 KB (11.24 KB) | Lazy Elements route and linked references |
-| `FoundationsPage` JS | 3.56 KB (1.42 KB) | Lazy definition/postulate/common-notion pages |
+| `index` CSS | 48.92 KB (9.36 KB) | Eager application styles |
+| `ElementsApp` JS | 34.04 KB (10.89 KB) | Lazy Elements route and linked references |
+| `FoundationsPage` JS | 2.88 KB (1.26 KB) | Lazy definition/postulate/common-notion pages |
 | `icons` JS | 20.78 KB (4.58 KB) | Shared icons, loaded on demand |
 | `storage` JS | 16.41 KB (5.61 KB) | Shared validated persistence, loaded on demand |
-| `LessonCanvas` JS | 10.51 KB (3.59 KB) | Loaded after starting a lesson |
+| `LessonCanvas` JS | 10.32 KB (3.52 KB) | Loaded after starting a lesson |
 | `Canvas` JS | 24.33 KB (9.11 KB) | Loaded with the interactive lesson |
 | `App` JS | 96.33 KB (29.67 KB) | Lazy Studio route, including realtime transport |
 | `Chat` JS | 406.36 KB (122.44 KB) | Loaded on first chat open |
