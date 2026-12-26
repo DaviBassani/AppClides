@@ -110,7 +110,7 @@ Each shared workspace owns an opaque room ID. `useWorkspaces` emits explicit loc
 
 `Root.tsx` separates the standalone Studio from the `/elements` reading experience. Both routes are lazy. The Elements pilot uses data-driven lessons from `services/elements/bookOne.ts` and John Casey's public-domain English text; content provenance is documented in `services/elements/README.md`.
 
-*   **Book pages** render semantic historical text and static SVG diagrams without loading the interactive editor.
+*   **Book pages** present the statement, solution, and demonstration before the construction workshop. Static SVG diagrams do not load the interactive editor.
 *   **Guided mode** loads `LessonCanvas` on user intent, validates each geometric action, and reuses earlier propositions as learned constructions.
 *   **Explore mode** allows free manipulation and opens the same lazy Gemini Chat used by the Studio.
 *   **Lesson persistence** uses a dedicated, validated localStorage store and does not mix lesson sessions with personal Studio workspaces.
@@ -131,8 +131,8 @@ The Elements build uses route-level and feature-level lazy loading. The sizes be
 | :--- | ---: | :--- |
 | `index` JS | 5.46 KB (2.55 KB) | Eager route bootstrap |
 | `react-vendor` JS | 193.84 KB (60.55 KB) | Eager React runtime |
-| `index` CSS | 47.16 KB (9.07 KB) | Eager application styles |
-| `ElementsApp` JS | 26.15 KB (8.22 KB) | Lazy Elements route |
+| `index` CSS | 47.19 KB (9.08 KB) | Eager application styles |
+| `ElementsApp` JS | 26.36 KB (8.28 KB) | Lazy Elements route |
 | `icons` JS | 20.04 KB (4.42 KB) | Shared icons, loaded on demand |
 | `storage` JS | 16.41 KB (5.61 KB) | Shared validated persistence, loaded on demand |
 | `LessonCanvas` JS | 10.16 KB (3.47 KB) | Loaded after starting a lesson |

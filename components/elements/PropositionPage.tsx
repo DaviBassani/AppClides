@@ -58,12 +58,31 @@ const PropositionPage: React.FC<PropositionPageProps> = ({ lesson, navigate }) =
             </blockquote>
           </header>
 
-          <section className="mt-8" aria-labelledby="construction-title">
-            <div className="mb-4 flex items-center justify-between gap-4">
-              <h2 id="construction-title" className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
-                Interactive figure
-              </h2>
-              {!interactiveMode && <span className="text-xs text-slate-400">Static until activated</span>}
+          <section className="mt-10 grid gap-10 lg:grid-cols-2" aria-label="Reading">
+            <div>
+              <h2 className="flex items-center gap-2 font-serif text-2xl text-slate-950"><Compass size={20} className="text-blue-700" /> Solution</h2>
+              <div className="mt-5 space-y-5 font-serif text-lg leading-8 text-slate-700">
+                {lesson.solution.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+              </div>
+            </div>
+            <div>
+              <h2 className="flex items-center gap-2 font-serif text-2xl text-slate-950"><BookOpen size={20} className="text-blue-700" /> Demonstration</h2>
+              <div className="mt-5 space-y-5 font-serif text-lg leading-8 text-slate-700">
+                {lesson.demonstration.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+              </div>
+              <p className="mt-6 border-t border-slate-200 pt-4 font-serif text-sm uppercase tracking-[0.18em] text-slate-500">Quod erat faciendum</p>
+            </div>
+          </section>
+
+          <section className="mt-12 border-t border-slate-200 pt-8" aria-labelledby="construction-title">
+            <div className="mb-5 flex items-end justify-between gap-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-700">From reading to construction</p>
+                <h2 id="construction-title" className="mt-2 font-serif text-3xl text-slate-950">
+                  Now build it with Euclid
+                </h2>
+              </div>
+              {!interactiveMode && <span className="hidden text-xs text-slate-400 sm:block">Static until activated</span>}
             </div>
 
             {!interactiveMode ? (
@@ -73,7 +92,7 @@ const PropositionPage: React.FC<PropositionPageProps> = ({ lesson, navigate }) =
                 </div>
                 <div className="flex flex-col gap-3 border-t border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
                   <p className="max-w-md text-sm leading-6 text-slate-500">
-                    Start with the given elements and follow the book, or explore the completed construction.
+                    Having followed the text, reproduce the construction step by step or explore its completed figure.
                   </p>
                   <div className="flex flex-wrap gap-2">
                     <button
@@ -106,22 +125,6 @@ const PropositionPage: React.FC<PropositionPageProps> = ({ lesson, navigate }) =
                 />
               </Suspense>
             )}
-          </section>
-
-          <section className="mt-12 grid gap-10 lg:grid-cols-2">
-            <div>
-              <h2 className="flex items-center gap-2 font-serif text-2xl text-slate-950"><Compass size={20} className="text-blue-700" /> Solution</h2>
-              <div className="mt-5 space-y-5 font-serif text-lg leading-8 text-slate-700">
-                {lesson.solution.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
-              </div>
-            </div>
-            <div>
-              <h2 className="flex items-center gap-2 font-serif text-2xl text-slate-950"><BookOpen size={20} className="text-blue-700" /> Demonstration</h2>
-              <div className="mt-5 space-y-5 font-serif text-lg leading-8 text-slate-700">
-                {lesson.demonstration.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
-              </div>
-              <p className="mt-6 border-t border-slate-200 pt-4 font-serif text-sm uppercase tracking-[0.18em] text-slate-500">Quod erat faciendum</p>
-            </div>
           </section>
 
           <nav className="mt-14 flex items-center justify-between border-t border-slate-200 pt-6" aria-label="Adjacent propositions">
