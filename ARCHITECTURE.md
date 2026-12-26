@@ -78,7 +78,9 @@ The "magnet" system is hierarchical and prioritized:
 4.  Snap to the nearest projection on supported shapes.
 5.  Snap to grid when enabled. While dragging an existing point with grid snap enabled, grid coordinates take priority over the figure's own shape snaps.
 
-**Wheel and pinch policy:** pointer input over a canvas directly controls zoom, while wheel input outside remains available to the reading page. A document-level, non-passive capture listener prevents both page scrolling and browser-level Ctrl + wheel zoom. Chromium trackpad pinches use the ctrl+wheel path; Safari gesture events use incremental `gesturechange` ratios. Delta-scaled zoom factors keep trackpad gestures smooth instead of applying a fixed 10% jump. Touchscreen two-finger gestures and on-screen zoom buttons remain available.
+**Wheel and pinch policy:** pointer input over a canvas directly controls zoom, while wheel input outside remains available to the reading page. A document-level, non-passive capture listener prevents both page scrolling and browser-level Ctrl + wheel zoom. Chromium trackpad pinches use the ctrl+wheel path and the browser's native `scale = exp(-deltaY / 100)` conversion; Safari gesture events use incremental `gesturechange` ratios. Ordinary wheel deltas keep bounded steps, touchscreen two-finger gestures remain unchanged, and on-screen zoom buttons remain available.
+
+**Linux/X11 limitation:** some X11 browser paths deliver a touchpad pinch only as a short burst of ordinary wheel events, without `ctrlKey` or continuous gesture updates. The application cannot reconstruct finger motion after the operating system stops sending events. In that environment, ordinary wheel input and zoom buttons remain the reliable fallback; native Wayland/browser gesture paths or touchscreens are needed for continuous trackpad pinches. See Chromium's `touchpad_pinch_event_queue.cc` for the native ctrl+wheel conversion.
 
 ### 4.3. AI Integration (Function Calling)
 The AI doesn't "see" pixels. We serialize the board state (JSON of points, shapes, and texts) and send it with bounded conversation history to the serverless `api/chat.ts` endpoint.
@@ -138,7 +140,7 @@ The Elements build uses route-level and feature-level lazy loading. The sizes be
 | `icons` JS | 20.04 KB (4.42 KB) | Shared icons, loaded on demand |
 | `storage` JS | 16.41 KB (5.61 KB) | Shared validated persistence, loaded on demand |
 | `LessonCanvas` JS | 10.44 KB (3.57 KB) | Loaded after starting a lesson |
-| `Canvas` JS | 24.31 KB (9.09 KB) | Loaded with the interactive lesson |
+| `Canvas` JS | 24.33 KB (9.11 KB) | Loaded with the interactive lesson |
 | `App` JS | 96.33 KB (29.67 KB) | Lazy Studio route, including realtime transport |
 | `Chat` JS | 406.36 KB (122.44 KB) | Loaded on first chat open |
 | `Chat` CSS | 29.19 KB (8.03 KB) | Loaded with KaTeX and the chat |

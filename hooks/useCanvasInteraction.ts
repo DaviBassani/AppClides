@@ -516,8 +516,11 @@ export const useCanvasInteraction = ({
 
     const deltaUnit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1;
     const normalizedDelta = e.deltaY * deltaUnit;
-    // Small deltas make trackpad pinches smooth; mouse notches retain a bounded step.
-    const zoomFactor = Math.max(0.9, Math.min(1.1, Math.exp(-normalizedDelta * 0.002)));
+    // Chromium's native pinch bridge defines scale = exp(-deltaY / 100).
+    // Ordinary wheel input keeps a smaller, bounded step for predictable scrolling.
+    const zoomFactor = e.ctrlKey
+      ? Math.exp(-normalizedDelta / 100)
+      : Math.max(0.9, Math.min(1.1, Math.exp(-normalizedDelta * 0.002)));
     applyZoom(e.clientX, e.clientY, zoomFactor);
   };
 
