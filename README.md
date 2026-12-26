@@ -11,7 +11,7 @@
 [![Gemini API](https://img.shields.io/badge/AI-Gemini_Flash-8E75B2?logo=google&logoColor=white)](https://ai.google.dev/)
 [![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-FFDD00?style=flat&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/bassani)
 
-[Live Demo](https://euclides-web.vercel.app/) • [Technical Documentation (Architecture)](./ARCHITECTURE.md) • [Report Bug](https://github.com/DaviBassani/AppClides/issues)
+[Live Demo](https://euclids.vercel.app/) • [Technical Documentation (Architecture)](./ARCHITECTURE.md) • [Report Bug](https://github.com/DaviBassani/AppClides/issues)
 
 </div>
 
@@ -54,7 +54,7 @@ Unlike purely mathematical software like GeoGebra, Euclides Web incorporates an 
 ## 🚀 How to Use
 
 ### For Students and Teachers
-1. **Access:** Open the [Live Demo](#).
+1. **Access:** Open the [Live Demo](https://euclids.vercel.app/).
 2. **Explore:** Use the bottom bar to select tools (Point, Line, Circle).
 3. **Interact:** Click the Chat button and ask: *"Master, draw an equilateral triangle."*
 4. **Learn:** Watch as the AI manipulates the board in real-time.
@@ -74,8 +74,8 @@ Follow these steps to run the project locally.
 
 1.  **Clone the repository:**
     ```bash
-    git clone https://github.com/seu-usuario/euclides-web.git
-    cd euclides-web
+    git clone https://github.com/DaviBassani/AppClides.git
+    cd AppClides
     ```
 
 2.  **Install dependencies:**
