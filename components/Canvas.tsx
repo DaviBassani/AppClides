@@ -33,6 +33,8 @@ interface CanvasProps {
   onCursorMove?: (cursor: { x: number; y: number } | null) => void;
   /** Receives the live SVG element for features like PNG export. */
   svgRef?: React.MutableRefObject<SVGSVGElement | null>;
+  /** Shows the standalone Studio instructions and support footer. */
+  showChrome?: boolean;
 }
 
 const Canvas: React.FC<CanvasProps> = ({
@@ -53,7 +55,8 @@ const Canvas: React.FC<CanvasProps> = ({
   setSelectedIds,
    peers = [],
    onCursorMove,
-   svgRef
+   svgRef,
+   showChrome = true
  }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -312,7 +315,10 @@ const Canvas: React.FC<CanvasProps> = ({
       {/* Style Menu Popup */}
       <StyleMenu selectedCount={selectedIds.length} onUpdateColor={handleUpdateColor} />
 
-      <div className="absolute bottom-6 left-6 text-xs text-slate-400 select-none pointer-events-none z-10 hidden md:block">
+      <div className={clsx(
+        "absolute bottom-6 left-6 text-xs text-slate-400 select-none pointer-events-none z-10",
+        showChrome ? "hidden md:block" : "hidden"
+      )}>
          <div className="font-medium text-slate-500 mb-1">{t[lang].canvas.scale}: {view.k.toFixed(2)}x</div>
          {tool === ToolType.POINT && instructions.POINT}
          {tool === ToolType.SELECT && instructions.SELECT}

@@ -106,6 +106,17 @@ Each shared workspace owns an opaque room ID. `useWorkspaces` emits explicit loc
 *   **Undo/Redo** rebases remote operations through local history so undo preserves collaborators' work.
 *   **Room links** are bearer capabilities. The beta assumes anyone with the link may edit the room.
 
+### 4.6. Elements Reading and Guided Lessons
+
+`Root.tsx` separates the standalone Studio from the `/elements` reading experience. Both routes are lazy. The Elements pilot uses data-driven lessons from `services/elements/bookOne.ts` and John Casey's public-domain English text; content provenance is documented in `services/elements/README.md`.
+
+*   **Book pages** render semantic historical text and static SVG diagrams without loading the interactive editor.
+*   **Guided mode** loads `LessonCanvas` on user intent, validates each geometric action, and reuses earlier propositions as learned constructions.
+*   **Explore mode** allows free manipulation and opens the same lazy Gemini Chat used by the Studio.
+*   **Lesson persistence** uses a dedicated, validated localStorage store and does not mix lesson sessions with personal Studio workspaces.
+*   **Studio transfer** explicitly creates a normal workspace from the current lesson board.
+*   **Routing** uses the History API and a Vercel `/elements/:path*` rewrite. This pilot is still a Vite SPA; a larger edition can adopt static page generation without changing the lesson model.
+
 ---
 
 ## 5. Canvas Rendering Flow
@@ -114,23 +125,29 @@ Each shared workspace owns an opaque room ID. `useWorkspaces` emits explicit loc
 
 ### 5.1. Bundle & Performance Policy
 
-The v0.4.0 production build combines a lazy Chat panel with stable third-party chunks. The sizes below come from `npm run build` and are shown as **minified size (gzip size)**. The initial asset hashes from this build match the currently deployed v0.4.0 assets.
+The Elements build uses route-level and feature-level lazy loading. The sizes below come from `npm run check` for the Elements pilot and are shown as **minified size (gzip size)**.
 
 | Asset | Size | Loading behavior |
 | :--- | ---: | :--- |
-| `index` JS | 77.73 KB (25.75 KB) | Eager; app code and board shell |
-| `vendor` JS | 656.36 KB (198.32 KB) | Eager; third-party code |
-| `icons` JS | 16.79 KB (3.84 KB) | Eager; Lucide icons |
-| `Chat` JS | 7.63 KB (3.08 KB) | Lazy; loaded on first chat open |
-| `index` CSS | 37.33 KB (7.50 KB) | Eager |
-| `vendor` CSS | 30.06 KB (8.17 KB) | Eager |
+| `index` JS | 5.46 KB (2.55 KB) | Eager route bootstrap |
+| `react-vendor` JS | 193.84 KB (60.55 KB) | Eager React runtime |
+| `index` CSS | 47.16 KB (9.07 KB) | Eager application styles |
+| `ElementsApp` JS | 26.15 KB (8.22 KB) | Lazy Elements route |
+| `icons` JS | 20.04 KB (4.42 KB) | Shared icons, loaded on demand |
+| `storage` JS | 16.41 KB (5.61 KB) | Shared validated persistence, loaded on demand |
+| `LessonCanvas` JS | 10.16 KB (3.47 KB) | Loaded after starting a lesson |
+| `Canvas` JS | 23.38 KB (8.77 KB) | Loaded with the interactive lesson |
+| `App` JS | 96.33 KB (29.67 KB) | Lazy Studio route, including realtime transport |
+| `Chat` JS | 406.36 KB (122.44 KB) | Loaded on first chat open |
+| `Chat` CSS | 29.19 KB (8.03 KB) | Loaded with KaTeX and the chat |
 
-The eager JavaScript payload therefore totals **750.88 KB minified / 227.91 KB gzip**, before lazy-loaded Chat code and font assets.
+The eager JavaScript bootstrap totals **199.30 KB minified / 63.10 KB gzip**. Reading an Elements proposition does not eagerly load the interactive Canvas, Gemini/Markdown/KaTeX pipeline, or the Studio's realtime code.
 
-*   **`manualChunks` behavior:** `vite.config.ts` currently assigns every `node_modules` module except Lucide to `vendor`. This includes React, Realtime, and the Markdown/KaTeX pipeline. Consequently, the lazy `Chat` chunk contains the panel's app code, but its third-party dependencies are already part of the eager `vendor` chunk. The former "~408 KB Chat chunk" measurement no longer describes this build.
-*   **Current warning:** Vite reports `vendor` above its 500 KB chunk warning threshold. Future optimization should separate chat-only dependencies from eager vendor code rather than assuming that `React.lazy` alone defers them.
-*   **Realtime transport:** the app uses `@supabase/realtime-js` directly; the heavier `@supabase/supabase-js` facade (auth/storage/postgrest) is not bundled.
-*   **Chat loading:** `React.lazy` + `Suspense` still defer the Chat panel itself, with a same-shape placeholder to avoid layout shift.
+*   **Route boundaries:** `Root.tsx` lazy-loads Studio and Elements independently. `PropositionPage` lazy-loads the interactive lesson, and Chat remains a nested lazy boundary.
+*   **Static first:** the reading view renders a static SVG with the completed figure and replaces it only after explicit user intent, preserving the panel dimensions.
+*   **`manualChunks` behavior:** only the React runtime and Lucide icons have named vendor chunks. Feature-specific dependencies use Rollup's automatic chunking so they remain behind their route boundaries.
+*   **Realtime transport:** the app uses `@supabase/realtime-js` directly; the heavier `@supabase/supabase-js` facade is not bundled.
+*   **Build status:** no chunk exceeds Vite's 500 KB warning threshold in this build.
 *   **Measurement policy:** run `npm run build` after dependency or chunking changes and use `npm run analyze` for the bundle visualizer. Update this table when the released build changes.
 
 ---

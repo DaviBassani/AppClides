@@ -48,6 +48,7 @@ Unlike purely mathematical software like GeoGebra, Euclides Web incorporates an 
 | **⚡ Performance** | Built with React 19 and optimized rendering, ensuring 60 FPS even with complex constructions. |
 | **💾 Persistence** | Your theorems and sketches are automatically saved in the browser. |
 | **👥 Multiplayer (Beta)** | Share one workspace by link, edit together, and see collaborator cursors in real time. |
+| **📖 Interactive Elements (Pilot)** | Read Euclid's Book I in English and build Propositions I–III with guided validation, learned constructions, and an on-demand canvas. |
 
 ---
 
@@ -58,6 +59,14 @@ Unlike purely mathematical software like GeoGebra, Euclides Web incorporates an 
 2. **Explore:** Use the bottom bar to select tools (Point, Line, Circle).
 3. **Interact:** Click the Chat button and ask: *"Master, draw an equilateral triangle."*
 4. **Learn:** Watch as the AI manipulates the board in real-time.
+
+### For Readers of the Elements
+1. **Open:** Visit [Euclides Elements — Book I](https://euclids.vercel.app/elements/book-i).
+2. **Read:** Each proposition starts with the historical English text and a lightweight static diagram.
+3. **Construct:** Activate the canvas to follow the validated steps, or explore the completed figure.
+4. **Continue:** Lesson progress stays in the browser; any lesson board can be opened as a normal Studio workspace.
+
+The pilot text comes from John Casey's public-domain English edition. See `services/elements/README.md` for content provenance and current coverage.
 
 ---
 
@@ -111,7 +120,9 @@ For a deep dive into the architecture (Clean Code, SOLID, Design Patterns), read
 
 Quick directory summary:
 *   `components/canvas`: SVG rendering components (dumb/presentational).
+*   `components/elements`: Static reading pages and the lazy guided-lesson experience.
 *   `hooks/`: Business logic and state management (smart/container).
+*   `services/elements`: Book I content, lesson validators, provenance, and progress recovery.
 *   `services/`: Realtime collaboration protocol and Gemini client integration.
 *   `utils/`: Pure math (intersections, analytic geometry).
 

@@ -64,7 +64,8 @@ export const t = {
       exportImage: 'Exportar como imagem',
       exportEuclid: 'Exportar quadro (.euclid)',
       importEuclid: 'Importar quadro (.euclid)',
-      importInvalid: 'Arquivo inválido'
+      importInvalid: 'Arquivo inválido',
+      elements: 'Livro de Euclides'
     },
     share: {
       button: 'Compartilhar',
@@ -142,7 +143,8 @@ export const t = {
       exportImage: 'Export as image',
       exportEuclid: 'Export board (.euclid)',
       importEuclid: 'Import board (.euclid)',
-      importInvalid: 'Invalid file'
+      importInvalid: 'Invalid file',
+      elements: 'Euclid’s Elements'
     },
     share: {
       button: 'Share',
