@@ -2,7 +2,6 @@ import React, { useState, useRef, useMemo, useEffect } from 'react';
 import { ToolType, Point, GeometricShape, ShapeType, TextLabel } from '../types';
 import { generateId, findNearestPoint, findNearestText, getAllIntersections, getNearestPointOnShape, distance } from '../utils/geometry';
 import { SNAP_DISTANCE } from '../constants';
-import { shouldZoomWithWheel } from '../utils/canvasInput';
 
 interface UseCanvasInteractionProps {
   tool: ToolType;
@@ -16,7 +15,6 @@ interface UseCanvasInteractionProps {
   setView: React.Dispatch<React.SetStateAction<{ x: number; y: number; k: number }>>;
   snapToGrid: boolean;
   containerRef: React.RefObject<HTMLDivElement | null>;
-  wheelZoomEnabled?: boolean;
   // Add external selection control
   externalSelection?: {
       selectedIds: string[];
@@ -40,7 +38,6 @@ export const useCanvasInteraction = ({
   setView,
   snapToGrid,
   containerRef,
-  wheelZoomEnabled = true,
   externalSelection
 }: UseCanvasInteractionProps) => {
   
@@ -493,37 +490,78 @@ export const useCanvasInteraction = ({
     setTouchPos(null); 
   };
 
-  const handleWheel = (e: WheelEvent) => {
-    if (!shouldZoomWithWheel(wheelZoomEnabled)) return;
-
-    // React registers wheel listeners as passive in some environments. A native
-    // non-passive listener lets an explicit canvas zoom gesture own the event.
-    e.preventDefault();
-    e.stopPropagation();
-    const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9;
-    const newK = Math.max(0.1, Math.min(50, view.k * zoomFactor));
-
+  const applyZoom = (clientX: number, clientY: number, zoomFactor: number) => {
     if (!containerRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
-    const mouseX = e.clientX - rect.left;
-    const mouseY = e.clientY - rect.top;
-    const worldX = (mouseX - view.x) / view.k;
-    const worldY = (mouseY - view.y) / view.k;
-    const newX = mouseX - worldX * newK;
-    const newY = mouseY - worldY * newK;
+    const mouseX = clientX - rect.left;
+    const mouseY = clientY - rect.top;
 
-    setView({ k: newK, x: newX, y: newY });
+    setView(current => {
+      const newK = Math.max(0.1, Math.min(50, current.k * zoomFactor));
+      const worldX = (mouseX - current.x) / current.k;
+      const worldY = (mouseY - current.y) / current.k;
+      return {
+        k: newK,
+        x: mouseX - worldX * newK,
+        y: mouseY - worldY * newK
+      };
+    });
+  };
+
+  const handleWheel = (e: WheelEvent) => {
+    // Chromium expresses a trackpad pinch as ctrl+wheel. Capture the event
+    // before browser/page handlers so the canvas, not the whole site, zooms.
+    e.preventDefault();
+    e.stopPropagation();
+
+    const deltaUnit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1;
+    const normalizedDelta = e.deltaY * deltaUnit;
+    // Small deltas make trackpad pinches smooth; mouse notches retain a bounded step.
+    const zoomFactor = Math.max(0.9, Math.min(1.1, Math.exp(-normalizedDelta * 0.002)));
+    applyZoom(e.clientX, e.clientY, zoomFactor);
   };
 
   const wheelHandlerRef = useRef<(event: WheelEvent) => void>(() => {});
+  const zoomHandlerRef = useRef(applyZoom);
   wheelHandlerRef.current = handleWheel;
+  zoomHandlerRef.current = applyZoom;
 
   useEffect(() => {
     const element = containerRef.current;
     if (!element) return;
-    const listener = (event: WheelEvent) => wheelHandlerRef.current(event);
-    element.addEventListener('wheel', listener, { passive: false });
-    return () => element.removeEventListener('wheel', listener);
+
+    const wheelListener = (event: WheelEvent) => {
+      if (!(event.target instanceof Node) || !element.contains(event.target)) return;
+      wheelHandlerRef.current(event);
+    };
+    document.addEventListener('wheel', wheelListener, { passive: false, capture: true });
+
+    type GestureEventLike = Event & { scale: number; clientX: number; clientY: number };
+    let lastGestureScale: number | null = null;
+    const gestureStart = (event: Event) => {
+      const gesture = event as GestureEventLike;
+      event.preventDefault();
+      lastGestureScale = gesture.scale;
+    };
+    const gestureChange = (event: Event) => {
+      const gesture = event as GestureEventLike;
+      event.preventDefault();
+      if (lastGestureScale === null) lastGestureScale = gesture.scale;
+      const factor = gesture.scale / lastGestureScale;
+      lastGestureScale = gesture.scale;
+      zoomHandlerRef.current(gesture.clientX, gesture.clientY, factor);
+    };
+    const gestureEnd = () => { lastGestureScale = null; };
+    element.addEventListener('gesturestart', gestureStart, { passive: false });
+    element.addEventListener('gesturechange', gestureChange, { passive: false });
+    element.addEventListener('gestureend', gestureEnd);
+
+    return () => {
+      document.removeEventListener('wheel', wheelListener, true);
+      element.removeEventListener('gesturestart', gestureStart);
+      element.removeEventListener('gesturechange', gestureChange);
+      element.removeEventListener('gestureend', gestureEnd);
+    };
   }, [containerRef]);
 
   return {
