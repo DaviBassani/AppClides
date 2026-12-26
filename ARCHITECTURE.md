@@ -8,7 +8,7 @@ This document is intended for developers who wish to understand, maintain, or ex
 *   **Language:** TypeScript (Strict typing).
 *   **Rendering:** SVG Manipulated via React (Virtual DOM). We do not use HTML5 Canvas (bitmap) to maintain infinite scalability and vector sharpness at any zoom level.
 *   **Styling:** Tailwind CSS.
-*   **AI:** Google Gemini API (`@google/genai`) via `flash-preview`.
+*   **AI:** Google Gemini API (`@google/genai`) via `gemini-3-flash-preview`, accessed through the serverless `api/chat.ts` endpoint.
 *   **Realtime:** Supabase Broadcast and Presence with a validated, rate-bounded protocol.
 *   **Icons:** Lucide React.
 
@@ -72,25 +72,29 @@ This hook encapsulates the user input complexity. It implements an implicit fini
 
 **Snapping (Magnet):**
 The "magnet" system is hierarchical and prioritized:
-1.  Snap to Existing Points.
-2.  Snap to Shape Intersections (calculated in real-time in `geometry.ts`).
-3.  Snap to Grid.
+1.  Snap to existing points.
+2.  Snap to text hit targets for selection and dragging.
+3.  Snap to shape intersections (calculated in real-time in `geometry.ts`).
+4.  Snap to the nearest projection on supported shapes.
+5.  Snap to grid when enabled. While dragging an existing point with grid snap enabled, grid coordinates take priority over the figure's own shape snaps.
 
 ### 4.3. AI Integration (Function Calling)
-The AI doesn't "see" pixels. We serialize the board state (JSON of points and shapes) and send it as text to Gemini.
+The AI doesn't "see" pixels. We serialize the board state (JSON of points, shapes, and texts) and send it with bounded conversation history to the serverless `api/chat.ts` endpoint.
 
 Gemini responds in two ways:
-1.  **Text:** Natural language (Euclid persona).
+1.  **Text:** Natural language (Euclid persona), rendered as Markdown with LaTeX support.
 2.  **Function Calls:** Structured commands to modify the app state.
-    *   `create_point(x, y, label)`
-    *   `create_shape(type, p1_id, p2_id)`
+    *   `create_point`
+    *   `create_shape`
+    *   `create_text`
+    *   `clear_board`
 
-The `useChat` hook intercepts these calls and executes React setters (`setPoints`, `setShapes`), creating a feedback loop where the AI manipulates the UI.
+The `useChat` hook validates and applies all returned calls in one `updateBoard` transaction through `services/geminiActions.ts`. This creates a feedback loop where the AI manipulates the UI without exposing the API key in the browser.
 
 ### 4.4. State Management and Undo/Redo (`useWorkspaces`)
 We use a manual **Immutability** approach for history.
 *   Every user action stores an immutable snapshot of the previous state.
-*   History is stored in memory (runtime) for performance.
+*   History is stored in memory (runtime) for performance and limited to 50 snapshots per workspace.
 *   Persistence in `LocalStorage` saves only the current state of all workspaces.
 
 ### 4.5. Realtime Collaboration
@@ -106,17 +110,28 @@ Each shared workspace owns an opaque room ID. `useWorkspaces` emits explicit loc
 
 ## 5. Canvas Rendering Flow
 
-3.  **Ghost Rendering:** The "draft" of what is being drawn is rendered separately, avoiding recreating objects in the main list until the action is finalized.
+**Ghost Rendering:** The "draft" of what is being drawn is rendered separately, avoiding recreating objects in the main list until the action is finalized.
 
 ### 5.1. Bundle & Performance Policy
 
-The initial payload is budgeted: only what the first paint needs ships eagerly.
+The v0.4.0 production build combines a lazy Chat panel with stable third-party chunks. The sizes below come from `npm run build` and are shown as **minified size (gzip size)**. The initial asset hashes from this build match the currently deployed v0.4.0 assets.
 
-*   **`index` chunk (~78 KB)** — app code that renders the board shell.
-*   **`vendor` chunk (~656 KB)** — stable third-party code (react-dom, realtime client). Changes to app code never invalidate its cache (`manualChunks` in `vite.config.ts`).
-*   **`Chat` chunk (~408 KB incl. KaTeX + markdown pipeline)** — loaded on first open via `React.lazy` + `Suspense`, with a same-shape placeholder to avoid layout shift.
-*   **Realtime transport** uses `@supabase/realtime-js` directly; the heavier `@supabase/supabase-js` facade (auth/storage/postgrest, ~700 KB of dead code for this app) is not bundled.
-*   **Rule of thumb:** a feature that is not visible on the first paint must be a lazy chunk. Measure with `npm run build` and the bundle visualizer before adding a dependency.
+| Asset | Size | Loading behavior |
+| :--- | ---: | :--- |
+| `index` JS | 77.73 KB (25.75 KB) | Eager; app code and board shell |
+| `vendor` JS | 656.36 KB (198.32 KB) | Eager; third-party code |
+| `icons` JS | 16.79 KB (3.84 KB) | Eager; Lucide icons |
+| `Chat` JS | 7.63 KB (3.08 KB) | Lazy; loaded on first chat open |
+| `index` CSS | 37.33 KB (7.50 KB) | Eager |
+| `vendor` CSS | 30.06 KB (8.17 KB) | Eager |
+
+The eager JavaScript payload therefore totals **750.88 KB minified / 227.91 KB gzip**, before lazy-loaded Chat code and font assets.
+
+*   **`manualChunks` behavior:** `vite.config.ts` currently assigns every `node_modules` module except Lucide to `vendor`. This includes React, Realtime, and the Markdown/KaTeX pipeline. Consequently, the lazy `Chat` chunk contains the panel's app code, but its third-party dependencies are already part of the eager `vendor` chunk. The former "~408 KB Chat chunk" measurement no longer describes this build.
+*   **Current warning:** Vite reports `vendor` above its 500 KB chunk warning threshold. Future optimization should separate chat-only dependencies from eager vendor code rather than assuming that `React.lazy` alone defers them.
+*   **Realtime transport:** the app uses `@supabase/realtime-js` directly; the heavier `@supabase/supabase-js` facade (auth/storage/postgrest) is not bundled.
+*   **Chat loading:** `React.lazy` + `Suspense` still defer the Chat panel itself, with a same-shape placeholder to avoid layout shift.
+*   **Measurement policy:** run `npm run build` after dependency or chunking changes and use `npm run analyze` for the bundle visualizer. Update this table when the released build changes.
 
 ---
 
@@ -127,4 +142,4 @@ The initial payload is budgeted: only what the first paint needs ships eagerly.
 2.  Add the constant and icon in `constants.ts`.
 3.  Update creation logic in `useCanvasInteraction.ts`.
 4.  Create rendering logic in `ShapeRenderer.tsx`.
-5.  (Optional) Add a `FunctionDeclaration` in `gemini.ts` so the AI knows how to use the new tool.
+5.  (Optional) Add the corresponding function declaration in `api/chat.ts` and its validated state transformation in `services/geminiActions.ts` so the AI can use the new tool.
