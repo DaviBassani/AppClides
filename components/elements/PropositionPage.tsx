@@ -7,6 +7,7 @@ import { storage } from '../../utils/storage';
 import { getLesson } from '../../services/elements/bookOne';
 import ElementsLink from './ElementsLink';
 import StaticBoard from './StaticBoard';
+import LinkedEuclidText from './EuclidText';
 
 const LessonCanvas = lazy(() => import('./LessonCanvas'));
 
@@ -54,7 +55,7 @@ const PropositionPage: React.FC<PropositionPageProps> = ({ lesson, navigate }) =
               {lesson.title}
             </h1>
             <blockquote className="mt-7 border-l-2 border-blue-600 pl-5 font-serif text-2xl leading-9 text-slate-800">
-              {lesson.statement}
+              <LinkedEuclidText text={lesson.statement} navigate={navigate} />
             </blockquote>
           </header>
 
@@ -62,13 +63,13 @@ const PropositionPage: React.FC<PropositionPageProps> = ({ lesson, navigate }) =
             <div>
               <h2 className="flex items-center gap-2 font-serif text-2xl text-slate-950"><Compass size={20} className="text-blue-700" /> Solution</h2>
               <div className="mt-5 space-y-5 font-serif text-lg leading-8 text-slate-700">
-                {lesson.solution.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+                {lesson.solution.map(paragraph => <p key={paragraph}><LinkedEuclidText text={paragraph} navigate={navigate} /></p>)}
               </div>
             </div>
             <div>
               <h2 className="flex items-center gap-2 font-serif text-2xl text-slate-950"><BookOpen size={20} className="text-blue-700" /> Demonstration</h2>
               <div className="mt-5 space-y-5 font-serif text-lg leading-8 text-slate-700">
-                {lesson.demonstration.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+                {lesson.demonstration.map(paragraph => <p key={paragraph}><LinkedEuclidText text={paragraph} navigate={navigate} /></p>)}
               </div>
               <p className="mt-6 border-t border-slate-200 pt-4 font-serif text-sm uppercase tracking-[0.18em] text-slate-500">Quod erat faciendum</p>
             </div>
@@ -122,6 +123,7 @@ const PropositionPage: React.FC<PropositionPageProps> = ({ lesson, navigate }) =
                   initialMode={interactiveMode}
                   onClose={() => setInteractiveMode(null)}
                   onOpenStudio={openInStudio}
+                  navigate={navigate}
                 />
               </Suspense>
             )}
@@ -158,7 +160,7 @@ const PropositionPage: React.FC<PropositionPageProps> = ({ lesson, navigate }) =
                   <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[10px] font-semibold text-slate-500">
                     {index + 1}
                   </span>
-                  <span>{step.title}<small className="mt-0.5 block text-[11px] text-slate-400">{step.reference}</small></span>
+                  <span>{step.title}<small className="mt-0.5 block text-[11px] text-slate-400"><LinkedEuclidText text={step.reference} navigate={navigate} /></small></span>
                 </li>
               ))}
             </ol>

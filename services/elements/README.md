@@ -2,7 +2,9 @@
 
 ## Pilot scope
 
-The interactive edition currently covers Book I, Propositions 1–3. The book map acknowledges all 48 propositions but does not claim that their lessons are available.
+The interactive edition currently covers Book I, Propositions 1–3, plus Casey's complete primary-text sets of 34 definitions, 3 postulates, and 12 axioms. The book map acknowledges all 48 propositions but does not claim that their lessons are available.
+
+Casey's numbering is intentionally preserved rather than mixed with Heath or Joyce. Foundations contain the primary historical entries; Casey's annotations and examination questions are not currently reproduced.
 
 ## Historical text
 
@@ -25,5 +27,7 @@ No text or commentary is copied from David E. Joyce's online edition. Its copyri
 - `steps` contains modern instructions and geometry validators.
 - Proposition II can apply Proposition I as a learned construction; Proposition III can apply Proposition II.
 - Lesson sessions use a dedicated localStorage key and are validated before recovery.
+- `foundations.ts` stores canonical definition, postulate, and axiom entries.
+- `references.ts` resolves citations into proposition routes or foundation deep links and preview text.
 
 When adding propositions, extend this data-driven structure rather than creating proposition-specific page components.

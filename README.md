@@ -48,7 +48,7 @@ Unlike purely mathematical software like GeoGebra, Euclides Web incorporates an 
 | **⚡ Performance** | Built with React 19 and optimized rendering, ensuring 60 FPS even with complex constructions. |
 | **💾 Persistence** | Your theorems and sketches are automatically saved in the browser. |
 | **👥 Multiplayer (Beta)** | Share one workspace by link, edit together, and see collaborator cursors in real time. |
-| **📖 Interactive Elements (Pilot)** | Read Euclid's Book I in English and build Propositions I–III with guided validation, learned constructions, and an on-demand canvas. |
+| **📖 Interactive Elements (Pilot)** | Explore Casey's 34 definitions, 3 postulates, and 12 axioms; build Propositions I–III; and follow citations with hover previews and deep links. |
 
 ---
 

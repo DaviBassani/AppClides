@@ -4,7 +4,7 @@ import { Analytics } from '@vercel/analytics/react';
 const StudioApp = lazy(() => import('./App'));
 const ElementsApp = lazy(() => import('./components/elements/ElementsApp'));
 
-const currentPath = () => window.location.pathname.replace(/\/{2,}/g, '/');
+const currentPath = () => `${window.location.pathname.replace(/\/{2,}/g, '/')}${window.location.hash}`;
 
 const Root: React.FC = () => {
   const [path, setPath] = useState(currentPath);

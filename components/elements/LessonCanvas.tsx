@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import clsx from 'clsx';
 import Canvas from '../Canvas';
+import LinkedEuclidText from './EuclidText';
 import Toolbar from '../Toolbar';
 import { ToolType } from '../../types';
 import type { BoardState, GeometricShape, Point, TextLabel, Workspace } from '../../types';
@@ -34,9 +35,10 @@ interface LessonCanvasProps {
   initialMode: 'guided' | 'solution';
   onClose: () => void;
   onOpenStudio: (board: BoardState) => void;
+  navigate: (path: string) => void;
 }
 
-const LessonCanvas: React.FC<LessonCanvasProps> = ({ lesson, initialMode, onClose, onOpenStudio }) => {
+const LessonCanvas: React.FC<LessonCanvasProps> = ({ lesson, initialMode, onClose, onOpenStudio, navigate }) => {
   const restored = useMemo(
     () => initialMode === 'guided' ? loadLessonProgress(lesson.slug, lesson.steps.length) : null,
     [initialMode, lesson]
@@ -216,9 +218,9 @@ const LessonCanvas: React.FC<LessonCanvasProps> = ({ lesson, initialMode, onClos
                 <div className="h-full rounded-full bg-blue-600 transition-all" style={{ width: `${((stepIndex + (stepComplete ? 1 : 0)) / lesson.steps.length) * 100}%` }} />
               </div>
               <h3 className="mt-5 font-serif text-2xl text-slate-950">{currentStep.title}</h3>
-              <p className="mt-3 text-sm leading-6 text-slate-600">{currentStep.instruction}</p>
+              <p className="mt-3 text-sm leading-6 text-slate-600"><LinkedEuclidText text={currentStep.instruction} navigate={navigate} /></p>
               <p className="mt-4 inline-flex rounded-md border border-blue-100 bg-blue-50 px-2 py-1 text-[11px] font-semibold text-blue-700">
-                {currentStep.reference}
+                <LinkedEuclidText text={currentStep.reference} navigate={navigate} />
               </p>
               {currentStep.apply && (
                 <button

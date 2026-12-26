@@ -1,6 +1,9 @@
-import React, { useEffect, useRef } from 'react';
+import React, { lazy, Suspense, useEffect, useRef } from 'react';
 import { BookOpen, Compass, ExternalLink } from 'lucide-react';
 import { CASEY_SOURCE, getLesson } from '../../services/elements/bookOne';
+import type { FoundationCollection } from '../../services/elements/foundations';
+
+const FoundationsPage = lazy(() => import('./FoundationsPage'));
 import ElementsLink from './ElementsLink';
 import BookHome from './BookHome';
 import PropositionPage from './PropositionPage';
@@ -12,12 +15,19 @@ interface ElementsAppProps {
 
 const ElementsApp: React.FC<ElementsAppProps> = ({ path, navigate }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
-  const match = path.match(/^\/elements\/book-i\/proposition-(\d+)\/?$/);
+  const basePath = path.split('#')[0];
+  const match = basePath.match(/^\/elements\/book-i\/proposition-(\d+)\/?$/);
+  const foundationMatch = basePath.match(/^\/elements\/book-i\/(definitions|postulates|axioms)\/?$/);
   const lesson = match ? getLesson(Number(match[1])) : undefined;
   const isPropositionPath = Boolean(match);
 
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: 0 });
+    const anchor = path.includes('#') ? decodeURIComponent(path.split('#')[1]) : null;
+    if (anchor) {
+      requestAnimationFrame(() => document.getElementById(anchor)?.scrollIntoView({ block: 'center' }));
+    } else {
+      scrollRef.current?.scrollTo({ top: 0 });
+    }
   }, [path]);
 
   return (
@@ -46,6 +56,10 @@ const ElementsApp: React.FC<ElementsAppProps> = ({ path, navigate }) => {
 
       {lesson ? (
         <PropositionPage key={lesson.slug} lesson={lesson} navigate={navigate} />
+      ) : foundationMatch ? (
+        <Suspense fallback={<div className="mx-auto max-w-3xl px-6 py-24 text-sm text-slate-500" role="status">Opening Book I…</div>}>
+          <FoundationsPage collection={foundationMatch[1] as FoundationCollection} navigate={navigate} path={path} />
+        </Suspense>
       ) : isPropositionPath ? (
         <main className="mx-auto max-w-2xl px-6 py-24 text-center">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-blue-700">Book I</p>

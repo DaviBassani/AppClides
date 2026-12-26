@@ -24,16 +24,22 @@ const BookHome: React.FC<BookHomeProps> = ({ navigate }) => (
           construct each figure, and explore why the demonstration follows.
         </p>
       </div>
-      <div className="grid grid-cols-3 gap-3 text-center lg:justify-self-end">
+      <div className="grid grid-cols-2 gap-3 text-center sm:grid-cols-4 lg:justify-self-end">
         {[
-          ['23', 'Definitions'],
-          ['5', 'Postulates'],
-          ['48', 'Propositions']
-        ].map(([value, label]) => (
-          <div key={label} className="rounded-2xl border border-slate-200 bg-white px-4 py-5 shadow-sm">
+          ['34', 'Definitions', '/elements/book-i/definitions'],
+          ['3', 'Postulates', '/elements/book-i/postulates'],
+          ['12', 'Axioms', '/elements/book-i/axioms'],
+          ['48', 'Propositions', '/elements/book-i#book-map-title']
+        ].map(([value, label, path]) => (
+          <ElementsLink
+            key={label}
+            to={path}
+            navigate={navigate}
+            className="rounded-2xl border border-slate-200 bg-white px-4 py-5 shadow-sm transition hover:border-blue-300 hover:bg-blue-50"
+          >
             <strong className="block font-serif text-3xl font-medium text-slate-900">{value}</strong>
             <span className="mt-1 block text-[11px] font-medium uppercase tracking-wide text-slate-500">{label}</span>
-          </div>
+          </ElementsLink>
         ))}
       </div>
     </section>
