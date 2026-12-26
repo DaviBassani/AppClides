@@ -35,6 +35,8 @@ interface CanvasProps {
   svgRef?: React.MutableRefObject<SVGSVGElement | null>;
   /** Shows the standalone Studio instructions and support footer. */
   showChrome?: boolean;
+  /** Requires Ctrl/Command + wheel for zoom, leaving normal wheel scroll to the page. */
+  requireWheelModifier?: boolean;
 }
 
 const Canvas: React.FC<CanvasProps> = ({
@@ -56,7 +58,8 @@ const Canvas: React.FC<CanvasProps> = ({
    peers = [],
    onCursorMove,
    svgRef,
-   showChrome = true
+   showChrome = true,
+   requireWheelModifier = false
  }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -66,11 +69,11 @@ const Canvas: React.FC<CanvasProps> = ({
   const {
     handleMouseDown, handleMouseMove, handleMouseUp,
     handleTouchStart, handleTouchMove, handleTouchEnd,
-    handleWheel,
     cursor, draftStartId, draggingId, hoveredId, hoveredIntersection, isPanning, isEraseHover,
     touchPos,
   } = useCanvasInteraction({
     tool, points, shapes, texts, setPoints, setShapes, setTexts, view, setView, snapToGrid, containerRef,
+    requireWheelModifier,
     externalSelection: { selectedIds, setSelectedIds, editingTextId, setEditingTextId }
   });
 
@@ -167,7 +170,6 @@ const Canvas: React.FC<CanvasProps> = ({
       onMouseMove={(e) => { handleMouseMove(e); handleCursorBroadcast(e); }}
       onMouseUp={handleMouseUp}
       onMouseLeave={handleMouseLeaveWithCursor}
-      onWheel={handleWheel}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}

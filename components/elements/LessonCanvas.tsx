@@ -290,7 +290,11 @@ const LessonCanvas: React.FC<LessonCanvasProps> = ({ lesson, initialMode, onClos
             selectedIds={selectedIds}
             setSelectedIds={setSelectedIds}
             showChrome={false}
+            requireWheelModifier
           />
+          <div className="pointer-events-none absolute bottom-3 left-3 z-10 hidden rounded-lg border border-slate-200 bg-white/85 px-2.5 py-1.5 text-[11px] font-medium text-slate-500 md:block">
+            Scroll: page · Ctrl/pinch: canvas zoom
+          </div>
           <Toolbar
             selectedTool={selectedTool}
             onSelectTool={setSelectedTool}

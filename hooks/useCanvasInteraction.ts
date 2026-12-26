@@ -1,7 +1,8 @@
-import React, { useState, useRef, useMemo } from 'react';
+import React, { useState, useRef, useMemo, useEffect } from 'react';
 import { ToolType, Point, GeometricShape, ShapeType, TextLabel } from '../types';
 import { generateId, findNearestPoint, findNearestText, getAllIntersections, getNearestPointOnShape, distance } from '../utils/geometry';
 import { SNAP_DISTANCE } from '../constants';
+import { shouldZoomWithWheel } from '../utils/canvasInput';
 
 interface UseCanvasInteractionProps {
   tool: ToolType;
@@ -15,6 +16,7 @@ interface UseCanvasInteractionProps {
   setView: React.Dispatch<React.SetStateAction<{ x: number; y: number; k: number }>>;
   snapToGrid: boolean;
   containerRef: React.RefObject<HTMLDivElement | null>;
+  requireWheelModifier?: boolean;
   // Add external selection control
   externalSelection?: {
       selectedIds: string[];
@@ -38,6 +40,7 @@ export const useCanvasInteraction = ({
   setView,
   snapToGrid,
   containerRef,
+  requireWheelModifier = false,
   externalSelection
 }: UseCanvasInteractionProps) => {
   
@@ -490,11 +493,16 @@ export const useCanvasInteraction = ({
     setTouchPos(null); 
   };
 
-  const handleWheel = (e: React.WheelEvent) => {
-    e.stopPropagation(); 
+  const handleWheel = (e: WheelEvent) => {
+    if (!shouldZoomWithWheel(requireWheelModifier, e)) return;
+
+    // React registers wheel listeners as passive in some environments. A native
+    // non-passive listener lets an explicit canvas zoom gesture own the event.
+    e.preventDefault();
+    e.stopPropagation();
     const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9;
     const newK = Math.max(0.1, Math.min(50, view.k * zoomFactor));
-    
+
     if (!containerRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
     const mouseX = e.clientX - rect.left;
@@ -507,6 +515,17 @@ export const useCanvasInteraction = ({
     setView({ k: newK, x: newX, y: newY });
   };
 
+  const wheelHandlerRef = useRef<(event: WheelEvent) => void>(() => {});
+  wheelHandlerRef.current = handleWheel;
+
+  useEffect(() => {
+    const element = containerRef.current;
+    if (!element) return;
+    const listener = (event: WheelEvent) => wheelHandlerRef.current(event);
+    element.addEventListener('wheel', listener, { passive: false });
+    return () => element.removeEventListener('wheel', listener);
+  }, [containerRef]);
+
   return {
     handleMouseDown,
     handleMouseMove,
@@ -514,7 +533,6 @@ export const useCanvasInteraction = ({
     handleTouchStart,
     handleTouchMove,
     handleTouchEnd,
-    handleWheel,
     // State exposed for rendering
     cursor,
     touchPos,

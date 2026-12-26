@@ -78,6 +78,8 @@ The "magnet" system is hierarchical and prioritized:
 4.  Snap to the nearest projection on supported shapes.
 5.  Snap to grid when enabled. While dragging an existing point with grid snap enabled, grid coordinates take priority over the figure's own shape snaps.
 
+**Wheel policy:** the standalone Studio retains ordinary wheel zoom. Embedded Elements canvases leave normal wheel scrolling to the reading page and zoom only with Ctrl/Command + wheel or a trackpad pinch. A native non-passive listener prevents explicit zoom gestures from also scrolling the page.
+
 ### 4.3. AI Integration (Function Calling)
 The AI doesn't "see" pixels. We serialize the board state (JSON of points, shapes, and texts) and send it with bounded conversation history to the serverless `api/chat.ts` endpoint.
 
@@ -131,12 +133,12 @@ The Elements build uses route-level and feature-level lazy loading. The sizes be
 | :--- | ---: | :--- |
 | `index` JS | 5.46 KB (2.55 KB) | Eager route bootstrap |
 | `react-vendor` JS | 193.84 KB (60.55 KB) | Eager React runtime |
-| `index` CSS | 47.19 KB (9.08 KB) | Eager application styles |
+| `index` CSS | 47.44 KB (9.11 KB) | Eager application styles |
 | `ElementsApp` JS | 26.36 KB (8.28 KB) | Lazy Elements route |
 | `icons` JS | 20.04 KB (4.42 KB) | Shared icons, loaded on demand |
 | `storage` JS | 16.41 KB (5.61 KB) | Shared validated persistence, loaded on demand |
-| `LessonCanvas` JS | 10.16 KB (3.47 KB) | Loaded after starting a lesson |
-| `Canvas` JS | 23.38 KB (8.77 KB) | Loaded with the interactive lesson |
+| `LessonCanvas` JS | 10.43 KB (3.57 KB) | Loaded after starting a lesson |
+| `Canvas` JS | 23.74 KB (8.92 KB) | Loaded with the interactive lesson |
 | `App` JS | 96.33 KB (29.67 KB) | Lazy Studio route, including realtime transport |
 | `Chat` JS | 406.36 KB (122.44 KB) | Loaded on first chat open |
 | `Chat` CSS | 29.19 KB (8.03 KB) | Loaded with KaTeX and the chat |
