@@ -1,11 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   buildEuclidFileName,
   buildImageFileName,
   parseEuclidFile,
   parseEuclidFileText,
   serializeEuclidFile,
-  EUCLID_FILE_EXTENSION
+  EUCLID_FILE_EXTENSION,
+  readEuclidFile
 } from './euclidFile';
 import { Workspace } from '../types';
 
@@ -68,5 +69,22 @@ describe('.euclid file format', () => {
 
   it('refuses to parse oversized file text', () => {
     expect(parseEuclidFileText('x'.repeat(6_000_000))).toBeNull();
+  });
+
+  it('reads a valid File through the bounded file boundary', async () => {
+    const file = new File([serializeEuclidFile(workspace())], 'board.euclid');
+    await expect(readEuclidFile(file)).resolves.toMatchObject({ name: 'My Construction' });
+  });
+
+  it('rejects an oversized File before reading its contents', async () => {
+    const text = vi.fn();
+    const file = { size: 5_000_001, text } as unknown as File;
+    await expect(readEuclidFile(file)).resolves.toBeNull();
+    expect(text).not.toHaveBeenCalled();
+  });
+
+  it('turns file read failures into invalid-import results', async () => {
+    const file = { size: 20, text: vi.fn().mockRejectedValue(new Error('denied')) } as unknown as File;
+    await expect(readEuclidFile(file)).resolves.toBeNull();
   });
 });

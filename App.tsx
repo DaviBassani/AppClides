@@ -9,7 +9,7 @@ import { ToolType } from './types';
 import { useWorkspaces } from './hooks/useWorkspaces';
 import { useGlobalShortcuts } from './hooks/useGlobalShortcuts';
 import { useCollab } from './hooks/useCollab';
-import { Download, EllipsisVertical, FileUp, Image as ImageIcon, X } from 'lucide-react';
+import { BookOpen, Download, EllipsisVertical, FileUp, Image as ImageIcon, X } from 'lucide-react';
 import clsx from 'clsx';
 import { getBrowserLanguage, Language, t } from './utils/i18n';
 import { useBoardFileTransfer } from './hooks/useBoardFileTransfer';
@@ -19,7 +19,11 @@ import { useElementAlignment } from './hooks/useElementAlignment';
 // stay out of the initial bundle; the chunk is fetched on first open.
 const Chat = lazy(() => import('./components/Chat'));
 
-const App: React.FC = () => {
+interface AppProps {
+  onOpenElements: () => void;
+}
+
+const App: React.FC<AppProps> = ({ onOpenElements }) => {
   // Localization State
   const [lang, setLang] = useState<Language>(getBrowserLanguage());
 
@@ -89,6 +93,7 @@ const App: React.FC = () => {
   } = useBoardFileTransfer({ activeWorkspace, addImportedWorkspace, lang });
 
   const menuItems: MenuItem[] = [
+    { id: 'elements', label: t[lang].menu.elements, icon: () => <BookOpen size={16} />, action: onOpenElements },
     { id: 'export-image', label: t[lang].menu.exportImage, icon: () => <ImageIcon size={16} />, action: () => void handleExportImage(svgRef.current) },
     { id: 'export-euclid', label: t[lang].menu.exportEuclid, icon: () => <Download size={16} />, action: handleExportEuclid },
     { id: 'import-euclid', label: t[lang].menu.importEuclid, icon: () => <FileUp size={16} />, action: handleImportEuclid }

@@ -78,6 +78,10 @@ The "magnet" system is hierarchical and prioritized:
 4.  Snap to the nearest projection on supported shapes.
 5.  Snap to grid when enabled. While dragging an existing point with grid snap enabled, grid coordinates take priority over the figure's own shape snaps.
 
+**Wheel and pinch policy:** pointer input over a canvas directly controls zoom, while wheel input outside remains available to the reading page. A document-level, non-passive capture listener prevents both page scrolling and browser-level Ctrl + wheel zoom. Chromium trackpad pinches use the ctrl+wheel path and the browser's native `scale = exp(-deltaY / 100)` conversion; Safari gesture events use incremental `gesturechange` ratios. Ordinary wheel deltas keep bounded steps, touchscreen two-finger gestures remain unchanged, and on-screen zoom buttons remain available.
+
+**Linux/X11 limitation:** some X11 browser paths deliver a touchpad pinch only as a short burst of ordinary wheel events, without `ctrlKey` or continuous gesture updates. The application cannot reconstruct finger motion after the operating system stops sending events. In that environment, ordinary wheel input and zoom buttons remain the reliable fallback; native Wayland/browser gesture paths or touchscreens are needed for continuous trackpad pinches. See Chromium's `touchpad_pinch_event_queue.cc` for the native ctrl+wheel conversion.
+
 ### 4.3. AI Integration (Function Calling)
 The AI doesn't "see" pixels. We serialize the board state (JSON of points, shapes, and texts) and send it with bounded conversation history to the serverless `api/chat.ts` endpoint.
 
@@ -106,6 +110,21 @@ Each shared workspace owns an opaque room ID. `useWorkspaces` emits explicit loc
 *   **Undo/Redo** rebases remote operations through local history so undo preserves collaborators' work.
 *   **Room links** are bearer capabilities. The beta assumes anyone with the link may edit the room.
 
+### 4.6. Elements Reading and Guided Lessons
+
+`Root.tsx` separates the standalone Studio from the `/elements` reading experience. Both routes are lazy. The Elements pilot uses data-driven lessons from `services/elements/bookOne.ts` and the main translated text of Thomas L. Heath's public-domain 1908 edition; content provenance is documented in `services/elements/README.md`. Heath's introduction, notes, and commentary are excluded, and modern guided instructions appear only in the separate construction workshop.
+
+*   **Book pages** present the statement, solution, and demonstration before the construction workshop. Static SVG diagrams do not load the interactive editor.
+*   **Foundations** include Heath's complete Book I sets of 23 definitions, 5 postulates, and 5 common notions in `services/elements/foundations.ts`, preserving that edition's numbering and excluding editorial commentary.
+*   **Linked references** are resolved from historical text and guided instructions by `services/elements/references.ts`. `EuclidText` provides mouse-hover and keyboard-focus previews, proposition links, and deep links that scroll to and highlight the canonical entry.
+*   **Guided mode** loads `LessonCanvas` on user intent, validates each geometric action, and reuses earlier propositions as learned constructions.
+*   **Explore mode** allows free manipulation and opens the same lazy Gemini Chat used by the Studio.
+*   **Lesson persistence** uses a dedicated, validated localStorage store and does not mix lesson sessions with personal Studio workspaces. Reading remains available when storage is denied.
+*   **Studio transfer** explicitly creates a normal workspace only after persistence succeeds, and refuses transfers at the 50-workspace boundary rather than risking existing boards.
+*   **Mobile input** keeps touch construction, automatically centers the current toolbar tool, allows horizontal touch scrolling, and leaves browser zoom available through the viewport declaration.
+*   **Error recovery** uses error boundaries around lazy routes, canvas, and chat so rejected imports preserve the reading interface and offer a reload action.
+*   **Routing** uses the History API and a Vercel `/elements/:path*` rewrite. URL fragments are decoded defensively; malformed hashes never prevent reading. This pilot is still a Vite SPA; a larger edition can adopt static page generation without changing the lesson model.
+
 ---
 
 ## 5. Canvas Rendering Flow
@@ -114,23 +133,30 @@ Each shared workspace owns an opaque room ID. `useWorkspaces` emits explicit loc
 
 ### 5.1. Bundle & Performance Policy
 
-The v0.4.0 production build combines a lazy Chat panel with stable third-party chunks. The sizes below come from `npm run build` and are shown as **minified size (gzip size)**. The initial asset hashes from this build match the currently deployed v0.4.0 assets.
+The Elements build uses route-level and feature-level lazy loading. The sizes below come from `npm run check` for the Elements pilot and are shown as **minified size (gzip size)**.
 
 | Asset | Size | Loading behavior |
 | :--- | ---: | :--- |
-| `index` JS | 77.73 KB (25.75 KB) | Eager; app code and board shell |
-| `vendor` JS | 656.36 KB (198.32 KB) | Eager; third-party code |
-| `icons` JS | 16.79 KB (3.84 KB) | Eager; Lucide icons |
-| `Chat` JS | 7.63 KB (3.08 KB) | Lazy; loaded on first chat open |
-| `index` CSS | 37.33 KB (7.50 KB) | Eager |
-| `vendor` CSS | 30.06 KB (8.17 KB) | Eager |
+| `index` JS | 6.38 KB (2.93 KB) | Eager route bootstrap |
+| `react-vendor` JS | 193.84 KB (60.55 KB) | Eager React runtime |
+| `index` CSS | 49.71 KB (9.48 KB) | Eager application styles |
+| `ElementsApp` JS | 34.65 KB (11.13 KB) | Lazy Elements route and linked references |
+| `FoundationsPage` JS | 2.82 KB (1.22 KB) | Lazy definition/postulate/common-notion pages |
+| `icons` JS | 20.78 KB (4.58 KB) | Shared icons, loaded on demand |
+| `storage` JS | 16.44 KB (5.62 KB) | Shared validated persistence, loaded on demand |
+| `LessonCanvas` JS | 10.35 KB (3.52 KB) | Loaded after starting a lesson |
+| `Canvas` JS | 24.65 KB (9.25 KB) | Loaded with the interactive lesson |
+| `App` JS | 96.41 KB (29.68 KB) | Lazy Studio route, including realtime transport |
+| `Chat` JS | 403.18 KB (122.67 KB) | Loaded on first chat open |
+| `Chat` CSS | 30.25 KB (8.09 KB) | Loaded with KaTeX and the chat |
 
-The eager JavaScript payload therefore totals **750.88 KB minified / 227.91 KB gzip**, before lazy-loaded Chat code and font assets.
+The eager JavaScript bootstrap totals **200.22 KB minified / 63.48 KB gzip**. Reading an Elements proposition does not eagerly load the interactive Canvas, Gemini/Markdown/KaTeX pipeline, or the Studio's realtime code.
 
-*   **`manualChunks` behavior:** `vite.config.ts` currently assigns every `node_modules` module except Lucide to `vendor`. This includes React, Realtime, and the Markdown/KaTeX pipeline. Consequently, the lazy `Chat` chunk contains the panel's app code, but its third-party dependencies are already part of the eager `vendor` chunk. The former "~408 KB Chat chunk" measurement no longer describes this build.
-*   **Current warning:** Vite reports `vendor` above its 500 KB chunk warning threshold. Future optimization should separate chat-only dependencies from eager vendor code rather than assuming that `React.lazy` alone defers them.
-*   **Realtime transport:** the app uses `@supabase/realtime-js` directly; the heavier `@supabase/supabase-js` facade (auth/storage/postgrest) is not bundled.
-*   **Chat loading:** `React.lazy` + `Suspense` still defer the Chat panel itself, with a same-shape placeholder to avoid layout shift.
+*   **Route boundaries:** `Root.tsx` lazy-loads Studio and Elements independently. `PropositionPage` lazy-loads the interactive lesson, and Chat remains a nested lazy boundary.
+*   **Static first:** the reading view renders a static SVG with the completed figure and replaces it only after explicit user intent, preserving the panel dimensions.
+*   **`manualChunks` behavior:** only the React runtime and Lucide icons have named vendor chunks. Feature-specific dependencies use Rollup's automatic chunking so they remain behind their route boundaries.
+*   **Realtime transport:** the app uses `@supabase/realtime-js` directly; the heavier `@supabase/supabase-js` facade is not bundled.
+*   **Build status:** no chunk exceeds Vite's 500 KB warning threshold in this build.
 *   **Measurement policy:** run `npm run build` after dependency or chunking changes and use `npm run analyze` for the bundle visualizer. Update this table when the released build changes.
 
 ---

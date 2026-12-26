@@ -48,6 +48,7 @@ Unlike purely mathematical software like GeoGebra, Euclides Web incorporates an 
 | **⚡ Performance** | Built with React 19 and optimized rendering, ensuring 60 FPS even with complex constructions. |
 | **💾 Persistence** | Your theorems and sketches are automatically saved in the browser. |
 | **👥 Multiplayer (Beta)** | Share one workspace by link, edit together, and see collaborator cursors in real time. |
+| **📖 Interactive Elements (Pilot)** | Read Heath's 23 definitions, 5 postulates, and 5 common notions; build Propositions I–III; and follow citations with hover previews and deep links. |
 
 ---
 
@@ -58,6 +59,14 @@ Unlike purely mathematical software like GeoGebra, Euclides Web incorporates an 
 2. **Explore:** Use the bottom bar to select tools (Point, Line, Circle).
 3. **Interact:** Click the Chat button and ask: *"Master, draw an equilateral triangle."*
 4. **Learn:** Watch as the AI manipulates the board in real-time.
+
+### For Readers of the Elements
+1. **Open:** Visit [Euclides Elements — Book I](https://euclids.vercel.app/elements/book-i).
+2. **Read:** Each proposition starts with the historical English text and a lightweight static diagram.
+3. **Construct:** Activate the canvas to follow the validated steps, or explore the completed figure.
+4. **Continue:** Lesson progress stays in the browser; any lesson board can be opened as a normal Studio workspace.
+
+The pilot uses the main translated text from Thomas L. Heath's public-domain 1908 edition, without his introduction, notes, or commentary. Modern guided instructions are explicitly separated from the historical text. See `services/elements/README.md` for provenance and coverage.
 
 ---
 
@@ -111,7 +120,9 @@ For a deep dive into the architecture (Clean Code, SOLID, Design Patterns), read
 
 Quick directory summary:
 *   `components/canvas`: SVG rendering components (dumb/presentational).
+*   `components/elements`: Static reading pages and the lazy guided-lesson experience.
 *   `hooks/`: Business logic and state management (smart/container).
+*   `services/elements`: Book I content, lesson validators, provenance, and progress recovery.
 *   `services/`: Realtime collaboration protocol and Gemini client integration.
 *   `utils/`: Pure math (intersections, analytic geometry).
 

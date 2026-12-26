@@ -2,7 +2,7 @@ import { Workspace } from '../types';
 import { isSafeId, sanitizeBoardState } from '../services/collabProtocol';
 
 const STORAGE_KEY = 'euclides_workspaces_v1';
-const MAX_WORKSPACES = 50;
+export const MAX_WORKSPACES = 50;
 const MAX_WORKSPACE_NAME_LENGTH = 100;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -39,12 +39,14 @@ export const parseStoredState = (value: unknown): { workspaces: Workspace[]; act
 };
 
 export const storage = {
-  save: (workspaces: Workspace[], activeId: string) => {
+  save: (workspaces: Workspace[], activeId: string): boolean => {
     try {
       const data = JSON.stringify({ workspaces, activeId });
       localStorage.setItem(STORAGE_KEY, data);
+      return true;
     } catch (e) {
       console.warn('Failed to save to localStorage:', e);
+      return false;
     }
   },
 

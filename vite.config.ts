@@ -23,12 +23,14 @@ export default defineConfig(({ mode }) => {
       build: {
         rollupOptions: {
           output: {
-            // Stable vendor chunks: app changes never invalidate vendor cache.
-            // katex/chat stay out of this map so the lazy import keeps its own chunk.
+            // Keep the eager React runtime and shared icons cache-stable. All
+            // feature-specific dependencies stay automatic so Vite can keep
+            // chat and realtime code behind their lazy route boundaries.
             manualChunks(id: string) {
               if (!id.includes('node_modules')) return undefined;
               if (id.includes('lucide-react')) return 'icons';
-              return 'vendor';
+              if (/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'react-vendor';
+              return undefined;
             }
           }
         }
