@@ -16,7 +16,7 @@ interface UseCanvasInteractionProps {
   setView: React.Dispatch<React.SetStateAction<{ x: number; y: number; k: number }>>;
   snapToGrid: boolean;
   containerRef: React.RefObject<HTMLDivElement | null>;
-  requireWheelModifier?: boolean;
+  wheelZoomEnabled?: boolean;
   // Add external selection control
   externalSelection?: {
       selectedIds: string[];
@@ -40,7 +40,7 @@ export const useCanvasInteraction = ({
   setView,
   snapToGrid,
   containerRef,
-  requireWheelModifier = false,
+  wheelZoomEnabled = true,
   externalSelection
 }: UseCanvasInteractionProps) => {
   
@@ -494,7 +494,7 @@ export const useCanvasInteraction = ({
   };
 
   const handleWheel = (e: WheelEvent) => {
-    if (!shouldZoomWithWheel(requireWheelModifier, e)) return;
+    if (!shouldZoomWithWheel(wheelZoomEnabled)) return;
 
     // React registers wheel listeners as passive in some environments. A native
     // non-passive listener lets an explicit canvas zoom gesture own the event.

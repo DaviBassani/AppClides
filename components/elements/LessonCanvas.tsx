@@ -51,6 +51,7 @@ const LessonCanvas: React.FC<LessonCanvasProps> = ({ lesson, initialMode, onClos
   const [showGrid, setShowGrid] = useState(true);
   const [snapToGrid, setSnapToGrid] = useState(true);
   const [isChatOpen, setIsChatOpen] = useState(false);
+  const [isWheelZoomActive, setIsWheelZoomActive] = useState(false);
   const canvasRegionRef = useRef<HTMLDivElement>(null);
   const [view, setView] = useState({ x: 300, y: 250, k: 1 });
 
@@ -81,6 +82,15 @@ const LessonCanvas: React.FC<LessonCanvasProps> = ({ lesson, initialMode, onClos
     resetView();
     return () => observer.disconnect();
   }, [resetView]);
+
+  useEffect(() => {
+    if (!isWheelZoomActive) return;
+    const disableOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsWheelZoomActive(false);
+    };
+    document.addEventListener('keydown', disableOnEscape);
+    return () => document.removeEventListener('keydown', disableOnEscape);
+  }, [isWheelZoomActive]);
 
   useEffect(() => {
     if (mode === 'guided') {
@@ -124,6 +134,7 @@ const LessonCanvas: React.FC<LessonCanvasProps> = ({ lesson, initialMode, onClos
     setMode('guided');
     setSelectedIds([]);
     setIsChatOpen(false);
+    setIsWheelZoomActive(false);
     resetView();
   };
 
@@ -270,6 +281,21 @@ const LessonCanvas: React.FC<LessonCanvasProps> = ({ lesson, initialMode, onClos
           >
             <MessageSquare size={16} /> Ask Euclid
           </button>
+          <button
+            onClick={() => setIsWheelZoomActive(current => !current)}
+            aria-pressed={isWheelZoomActive}
+            className={clsx(
+              'mt-2 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold transition',
+              isWheelZoomActive
+                ? 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100'
+                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100'
+            )}
+          >
+            <ZoomIn size={16} /> Wheel zoom {isWheelZoomActive ? 'on' : 'off'}
+          </button>
+          <p className="mt-2 text-center text-[11px] leading-4 text-slate-400">
+            {isWheelZoomActive ? 'Scroll over the canvas to zoom. Press Esc to release.' : 'Normal scrolling always moves the page.'}
+          </p>
         </aside>
 
         <div ref={canvasRegionRef} data-lesson-canvas={lesson.slug} className="relative h-[560px] min-w-0 bg-slate-50 sm:h-[620px] lg:h-[650px]">
@@ -290,10 +316,10 @@ const LessonCanvas: React.FC<LessonCanvasProps> = ({ lesson, initialMode, onClos
             selectedIds={selectedIds}
             setSelectedIds={setSelectedIds}
             showChrome={false}
-            requireWheelModifier
+            wheelZoomEnabled={isWheelZoomActive}
           />
           <div className="pointer-events-none absolute bottom-3 left-3 z-10 hidden rounded-lg border border-slate-200 bg-white/85 px-2.5 py-1.5 text-[11px] font-medium text-slate-500 md:block">
-            Scroll: page · Ctrl/pinch: canvas zoom
+            {isWheelZoomActive ? 'Wheel zoom active · Esc to release' : 'Scroll: page · Zoom: buttons or Wheel zoom'}
           </div>
           <Toolbar
             selectedTool={selectedTool}

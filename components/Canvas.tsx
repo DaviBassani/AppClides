@@ -35,8 +35,8 @@ interface CanvasProps {
   svgRef?: React.MutableRefObject<SVGSVGElement | null>;
   /** Shows the standalone Studio instructions and support footer. */
   showChrome?: boolean;
-  /** Requires Ctrl/Command + wheel for zoom, leaving normal wheel scroll to the page. */
-  requireWheelModifier?: boolean;
+  /** Enables wheel zoom. Embedded canvases keep it off until explicitly activated. */
+  wheelZoomEnabled?: boolean;
 }
 
 const Canvas: React.FC<CanvasProps> = ({
@@ -59,7 +59,7 @@ const Canvas: React.FC<CanvasProps> = ({
    onCursorMove,
    svgRef,
    showChrome = true,
-   requireWheelModifier = false
+   wheelZoomEnabled = true
  }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -73,7 +73,7 @@ const Canvas: React.FC<CanvasProps> = ({
     touchPos,
   } = useCanvasInteraction({
     tool, points, shapes, texts, setPoints, setShapes, setTexts, view, setView, snapToGrid, containerRef,
-    requireWheelModifier,
+    wheelZoomEnabled,
     externalSelection: { selectedIds, setSelectedIds, editingTextId, setEditingTextId }
   });
 

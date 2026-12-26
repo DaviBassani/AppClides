@@ -2,16 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { shouldZoomWithWheel } from './canvasInput';
 
 describe('canvas wheel policy', () => {
-  it('preserves ordinary wheel scrolling in embedded canvases', () => {
-    expect(shouldZoomWithWheel(true, { ctrlKey: false, metaKey: false })).toBe(false);
+  it('preserves ordinary page scrolling while embedded wheel zoom is off', () => {
+    expect(shouldZoomWithWheel(false)).toBe(false);
   });
 
-  it('accepts Ctrl or Command wheel as an explicit zoom gesture', () => {
-    expect(shouldZoomWithWheel(true, { ctrlKey: true, metaKey: false })).toBe(true);
-    expect(shouldZoomWithWheel(true, { ctrlKey: false, metaKey: true })).toBe(true);
+  it('owns wheel input only after explicit canvas zoom activation', () => {
+    expect(shouldZoomWithWheel(true)).toBe(true);
   });
 
-  it('keeps the standalone Studio wheel zoom unchanged', () => {
-    expect(shouldZoomWithWheel(false, { ctrlKey: false, metaKey: false })).toBe(true);
+  it('uses the same policy as the standalone Studio when enabled by default', () => {
+    expect(shouldZoomWithWheel(true)).toBe(true);
   });
 });
